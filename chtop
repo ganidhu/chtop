@@ -1,3 +1,13 @@
 #!/bin/sh
 # Development-tree entry point. The packaged command is bin/chtop.cjs.
-exec node "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/bin/chtop.cjs" "$@"
+source=$0
+while [ -h "$source" ]; do
+  dir=$(CDPATH= cd -- "$(dirname -- "$source")" && pwd)
+  source=$(readlink "$source")
+  case $source in
+    /*) ;;
+    *) source=$dir/$source ;;
+  esac
+done
+root=$(CDPATH= cd -- "$(dirname -- "$source")" && pwd)
+exec node "$root/bin/chtop.cjs" "$@"
