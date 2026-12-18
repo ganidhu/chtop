@@ -224,7 +224,7 @@ try {
   process.exit(1);
 }
 
-if (args.includes("--once") || args.includes("--text") || args.includes("--json") || !process.stdout.isTTY) {
+if (controlArgs.includes("--once") || controlArgs.includes("--text") || controlArgs.includes("--json") || !process.stdout.isTTY || !process.stdin.isTTY) {
   runPlain();
 } else {
   const pixel = require.resolve("@zenbu-labs/pixel/package.json", { paths: [appDir] });
