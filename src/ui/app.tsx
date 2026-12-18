@@ -270,7 +270,7 @@ function AppColumn({ group, other, color, state, fs, side }: { group: Group; oth
   const ref = useRef<NodeHandle>(null);
   const rect = useRect(ref);
   const rowHeight = fs * 1.55;
-  const reserved = fs * 8.4;
+  const reserved = fs * 10;
   const fit = rect ? Math.max(0, Math.min(state.top, Math.floor((rect.height - reserved) / rowHeight))) : Math.min(state.top, 12);
   const sorted = sortProcs(group.procs, state.sort);
   const rows = sorted.slice(0, fit);
@@ -278,7 +278,20 @@ function AppColumn({ group, other, color, state, fs, side }: { group: Group; oth
   const totalCpu = group.cpu + other.cpu;
   const totalMem = group.mem + other.mem;
   return (
-    <Box ref={ref} style={{ flexDirection: "column", flexGrow: 1, flexBasis: 0, minWidth: 0, flexShrink: 1 }}>
+    <Box
+      ref={ref}
+      style={{
+        flexDirection: "column",
+        flexGrow: 1,
+        flexBasis: 0,
+        minWidth: 0,
+        flexShrink: 1,
+        background: PANEL,
+        cornerRadius: fs * 0.55,
+        border: { width: 1, color: TRACK },
+        padding: { left: fs * 1.1, right: fs * 1.1, top: fs * 0.65, bottom: fs * 0.75 },
+      }}
+    >
       <Box style={{ alignItems: "center", gap: fs, height: fs * 1.8, flexShrink: 0 }}>
         <T fs={fs} color={color}>■</T>
         <T fs={fs} bold color={FG} style={{ flexShrink: 1, ellipsis: true, minWidth: 0 }}>{group.query}</T>
@@ -398,9 +411,8 @@ export function App({ root, store, forceTheme, quit }: { root: Root; store: Comp
       <Header {...ctx} />
       {cells ? <CellCompareMeter state={state} fs={fs} /> : <CompareMeter root={root} store={store} fs={fs} />}
       <Summary {...ctx} />
-      <Box style={{ flexGrow: 1, flexShrink: 1, gap: fs * 2.2 }}>
+      <Box style={{ flexGrow: 1, flexShrink: 1, gap: fs * 1.4 }}>
         <AppColumn group={left} other={right} color={LEFT_RGB} state={state} fs={fs} side="left" />
-        <Box style={{ width: 1, background: PANEL, flexShrink: 0 }} />
         <AppColumn group={right} other={left} color={RIGHT_RGB} state={state} fs={fs} side="right" />
       </Box>
       <BottomCompare {...ctx} />
