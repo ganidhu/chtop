@@ -273,7 +273,7 @@ function AppColumn({ group, other, color, state, fs, side }: { group: Group; oth
   const reserved = fs * 10;
   const fit = rect ? Math.max(0, Math.min(state.top, Math.floor((rect.height - reserved) / rowHeight))) : Math.min(state.top, 12);
   const sorted = sortProcs(group.procs, state.sort);
-  const rows = sorted.slice(0, fit);
+  const rows = sorted.slice(0, sorted.length > 0 ? Math.max(1, fit) : 0);
   const maxCpu = Math.max(0.01, ...group.procs.map((row) => row.cpu));
   const totalCpu = group.cpu + other.cpu;
   const totalMem = group.mem + other.mem;
