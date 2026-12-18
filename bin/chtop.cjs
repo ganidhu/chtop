@@ -205,8 +205,9 @@ if (controlArgs.includes("--save-theme")) saveTheme();
 if (dashdash >= 0) execHtop(args.slice(dashdash + 1), controlArgs.includes("--plain"));
 
 const positional = positionalArgs(args);
-if (!controlArgs.includes("--demo") && positional.length === 0) execHtop([], controlArgs.includes("--plain"));
-if (!controlArgs.includes("--demo") && positional.length === 1) execHtop([`--filter=${positional[0]}`], controlArgs.includes("--plain"));
+const snapshotRequested = controlArgs.includes("--once") || controlArgs.includes("--text") || controlArgs.includes("--json");
+if (!controlArgs.includes("--demo") && !snapshotRequested && positional.length === 0) execHtop([], controlArgs.includes("--plain"));
+if (!controlArgs.includes("--demo") && !snapshotRequested && positional.length === 1) execHtop([`--filter=${positional[0]}`], controlArgs.includes("--plain"));
 if (positional.length > 2) {
   process.stderr.write(`chtop: too many apps (${positional.join(" ")}). Compare two at a time.\n`);
   process.exit(2);
