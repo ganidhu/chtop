@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { attribution, groupProcesses, parseProcessTable, verdict, type Proc } from "./processes";
+import { attribution, combinedUsage, groupProcesses, parseProcessTable, verdict, type Proc } from "./processes";
 
 const table = `    PID %CPU %MEM   RSS COMMAND
   101  4.2  1.5 102400 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --type=renderer
@@ -51,4 +51,11 @@ test("verdict explains missing and dominant apps", () => {
   assert.match(verdict(a, b), /a is not running/);
   const c = { ...b, query: "c", cpu: 3 };
   assert.match(verdict(c, b), /3\.0×/);
+});
+
+test("combined usage counts overlapping processes once", () => {
+  const shared = { pid: 9, cpu: 4, mem: 1, rssKb: 100, name: "shared", cmd: "shared" };
+  const left = { query: "a", procs: [shared], cpu: 4, mem: 1, rssKb: 100 };
+  const right = { query: "b", procs: [shared], cpu: 4, mem: 1, rssKb: 100 };
+  assert.deepEqual(combinedUsage(left, right), { cpu: 4, procs: 1 });
 });

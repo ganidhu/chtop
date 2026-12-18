@@ -4,7 +4,7 @@ import { Box, Text, useRect, useTerminalColors } from "@zenbu-labs/pixel";
 import type { Color, NodeHandle, Root, Style } from "@zenbu-labs/pixel";
 import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { ago, fmtPct, fmtRss, plural } from "../core/format";
-import { sortProcs, verdict, type CompareSnapshot, type Group, type Proc } from "../core/processes";
+import { combinedUsage, sortProcs, verdict, type CompareSnapshot, type Group, type Proc } from "../core/processes";
 import type { Rgb } from "../core/types";
 import { BAR_ROWS, CompareCanvas, HEADROOM_ROWS, type CompareModel } from "./compare-canvas";
 import type { CompareStore, UiState } from "./store";
@@ -209,8 +209,7 @@ function CompareMeter({ root, store, fs }: { root: Root; store: CompareStore; fs
 
 function Header({ state, fs }: Ctx) {
   const [left, right] = ordered(state.snapshot, state.swapped);
-  const totalCpu = left.cpu + right.cpu;
-  const totalProcs = left.procs.length + right.procs.length;
+  const combined = combinedUsage(left, right);
   return (
     <Box style={{ justifyContent: "space-between", gap: fs * 2, flexShrink: 0 }}>
       <Box style={{ flexShrink: 0 }}>
@@ -223,7 +222,7 @@ function Header({ state, fs }: Ctx) {
       <Box style={{ flexShrink: 1, minWidth: 0, justifyContent: "end" }}>
         <T fs={fs} color={state.paused ? AMBER : state.loading ? MUTED : GREEN}>{state.paused ? "paused" : state.loading ? "sampling" : "live"}</T>
         <T fs={fs} color={FAINT} style={{ margin: { left: ch(fs, 2) } }}>
-          {`${fmtPct(totalCpu)} combined · ${plural(totalProcs, "process", "processes")}`}
+          {`${fmtPct(combined.cpu)} combined · ${plural(combined.procs, "process", "processes")}`}
         </T>
       </Box>
     </Box>

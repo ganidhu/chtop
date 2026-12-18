@@ -128,6 +128,16 @@ export function sortProcs(procs: Proc[], key: SortKey): Proc[] {
   return [...procs].sort((a, b) => b[value] - a[value]);
 }
 
+export function combinedUsage(left: Group, right: Group): { cpu: number; procs: number } {
+  const unique = new Map<number, Proc>();
+  for (const proc of [...left.procs, ...right.procs]) {
+    if (!unique.has(proc.pid)) unique.set(proc.pid, proc);
+  }
+  let cpu = 0;
+  for (const proc of unique.values()) cpu += proc.cpu;
+  return { cpu, procs: unique.size };
+}
+
 export function verdict(left: Group, right: Group): string {
   const a = left.cpu;
   const b = right.cpu;
