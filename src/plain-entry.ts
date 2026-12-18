@@ -3,10 +3,16 @@ import { demoCompare } from "./core/demo";
 import { snapshotJson, snapshotText } from "./core/plain";
 import { sampleCompare } from "./core/processes";
 
+function writeStdout(text: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    process.stdout.write(text, (error) => (error ? reject(error) : resolve()));
+  });
+}
+
 export async function runPlain(argv: string[]): Promise<number> {
   const parsed = parseCli(argv);
   if (parsed.help) {
-    process.stdout.write(HELP);
+    await writeStdout(HELP);
     return 0;
   }
   if (parsed.error || !parsed.options) {
@@ -15,7 +21,7 @@ export async function runPlain(argv: string[]): Promise<number> {
   }
   const options = parsed.options;
   const snapshot = options.demo ? demoCompare(options.left, options.right) : await sampleCompare(options.left, options.right);
-  process.stdout.write(options.mode === "json" ? snapshotJson(snapshot) : snapshotText(snapshot, options.sort, options.top));
+  await writeStdout(options.mode === "json" ? snapshotJson(snapshot) : snapshotText(snapshot, options.sort, options.top));
   return snapshot.error ? 1 : 0;
 }
 
