@@ -10,6 +10,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const args = process.argv.slice(2);
+const dashdash = args.indexOf("--");
+const controlArgs = dashdash >= 0 ? args.slice(0, dashdash) : args;
 const appDir = path.resolve(__dirname, "..");
 const linux = process.platform === "linux";
 
@@ -39,7 +41,7 @@ Keys in the live compare view: q quit · s sort · x swap · space pause · r re
 `;
 }
 
-if (args.includes("-h") || args.includes("--help")) {
+if (controlArgs.includes("-h") || controlArgs.includes("--help")) {
   process.stdout.write(helpText());
   process.exit(0);
 }
@@ -198,14 +200,13 @@ function linuxPreflight(pixelDir) {
   return true;
 }
 
-if (args.includes("--save-theme")) saveTheme();
+if (controlArgs.includes("--save-theme")) saveTheme();
 
-const dashdash = args.indexOf("--");
-if (dashdash >= 0) execHtop(args.slice(dashdash + 1), args.includes("--plain"));
+if (dashdash >= 0) execHtop(args.slice(dashdash + 1), controlArgs.includes("--plain"));
 
 const positional = positionalArgs(args);
-if (!args.includes("--demo") && positional.length === 0) execHtop([], args.includes("--plain"));
-if (!args.includes("--demo") && positional.length === 1) execHtop([`--filter=${positional[0]}`], args.includes("--plain"));
+if (!controlArgs.includes("--demo") && positional.length === 0) execHtop([], controlArgs.includes("--plain"));
+if (!controlArgs.includes("--demo") && positional.length === 1) execHtop([`--filter=${positional[0]}`], controlArgs.includes("--plain"));
 if (positional.length > 2) {
   process.stderr.write(`chtop: too many apps (${positional.join(" ")}). Compare two at a time.\n`);
   process.exit(2);
