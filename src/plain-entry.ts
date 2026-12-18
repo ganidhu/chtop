@@ -21,7 +21,7 @@ export async function runPlain(argv: string[]): Promise<number> {
   }
   const options = parsed.options;
   const snapshot = options.demo ? demoCompare(options.left, options.right) : await sampleCompare(options.left, options.right);
-  await writeStdout(options.mode === "json" ? snapshotJson(snapshot) : snapshotText(snapshot, options.sort, options.top));
+  await writeStdout(options.mode === "json" ? snapshotJson(snapshot, options.sort, options.top) : snapshotText(snapshot, options.sort, options.top));
   return snapshot.error ? 1 : 0;
 }
 

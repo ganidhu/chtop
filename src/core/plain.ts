@@ -18,7 +18,7 @@ export function snapshotText(snapshot: CompareSnapshot, sort: SortKey = "cpu", t
   return lines.join("\n") + "\n";
 }
 
-export function snapshotJson(snapshot: CompareSnapshot): string {
+export function snapshotJson(snapshot: CompareSnapshot, sort: SortKey = "cpu", top = 12): string {
   const [left, right] = snapshot.groups;
   return (
     JSON.stringify(
@@ -32,7 +32,9 @@ export function snapshotJson(snapshot: CompareSnapshot): string {
           cpu: group.cpu,
           mem: group.mem,
           rssKb: group.rssKb,
-          top: group.procs.map((row) => ({ pid: row.pid, cpu: row.cpu, mem: row.mem, rssKb: row.rssKb, name: row.name })),
+          top: sortProcs(group.procs, sort)
+            .slice(0, top)
+            .map((row) => ({ pid: row.pid, cpu: row.cpu, mem: row.mem, rssKb: row.rssKb, name: row.name })),
         })),
       },
       null,
