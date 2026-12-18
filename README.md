@@ -1,60 +1,75 @@
-# chtop — compare two apps, wrapped around htop
+# chtop: compare two apps in the terminal
 
-`chtop safari vs chrome` → live side-by-side CPU/MEM compare.
-Plain `chtop` just launches your installed htop. One file, stdlib only.
+`chtop safari vs chrome` opens a live graphical terminal view comparing the two apps: CPU, memory, RSS, process counts, per-process rows, split comparison meters, and a plain-language verdict.
 
-## Install
+The interface follows the visual language of [fix-storage](https://github.com/govijr/fix-storage): one monospace face, hierarchy through color and weight, sparse keyboard hints, and animated dot-matrix meters. It uses the MIT-licensed [`@zenbu-labs/pixel`](https://www.npmjs.com/package/@zenbu-labs/pixel) terminal runtime. Plain `chtop` still launches your installed `htop`.
+
+## Requirements
+
+- macOS or Linux
+- Node.js 20.11 or newer
+- `ps` for process sampling
+- `htop` for the legacy full-process and filtered views
+- For the graphical compare view, a terminal supported by pixel. Terminals without graphics support get a simpler character view.
+
+## Build and run
 
 ```sh
-ln -sf "$PWD/chtop" /opt/homebrew/bin/chtop   # macOS (homebrew)
-# or anywhere on PATH, e.g. ~/.local/bin/chtop
-chtop --help
+npm install
+npm run build
+./chtop safari vs chrome
 ```
 
-Needs: `htop` installed, `ps` available, Python 3.8+.
+Install the command somewhere on `PATH`:
+
+```sh
+npm link
+chtop safari vs chrome
+```
 
 ## Usage
 
 ```sh
-chtop                        # plain htop
-chtop safari                 # htop filtered to safari
-chtop safari vs chrome       # live compare TUI (`vs` optional)
-chtop safari chrome --once   # one-shot text snapshot (pipeable)
-chtop safari vs chrome --sort mem --top 8 --interval 2
+chtop                             # plain htop with the chtop theme
+chtop safari                      # htop filtered to safari
+chtop safari vs chrome            # live graphical compare view
+chtop safari chrome               # same; `vs` is optional
+chtop safari chrome --once        # one text snapshot, pipeable
+chtop safari chrome --json        # one JSON snapshot
+chtop --demo aside rex            # made-up live data; reads no processes
+chtop safari chrome --sort mem --top 8 --interval 2
 chtop -- -t --sort-key=PERCENT_CPU   # passthrough to htop
 ```
 
-TUI keys: `q`/esc quit · `s` toggle sort cpu/mem · `1`/`2` drill into
-app 1/2 with `htop --filter=` · `h` full htop.
+Compare keys: `q` quit · `s` cycle cpu/mem/rss sorting · `x` swap sides · `space` pause · `r` refresh.
 
 ## How matching works
 
 One `ps` snapshot per refresh, attributed per process:
 
-- Inside a `Foo.app` bundle → belongs to **Foo** (helpers inherit the
-  outer app). This avoids false hits like Electron's
-  `--user-agent-product=Chrome/...` flags or `chrome_crashpad_handler`
-  inside other apps.
-- Outside bundles → matched against the executable path only, not CLI
-  flags. Processes whose command contains `chtop` (its own argv chain)
-  are skipped so it never counts itself.
+- Inside a `Foo.app` bundle, the process belongs to every bundle in its path for matching purposes. Helpers inside `Foo.app` therefore match `foo`, even when their executable or flags mention another product.
+- Outside bundles, only the executable path is matched, not CLI flags. This avoids false hits such as `--user-agent-product=Chrome/...`.
+- Processes whose command contains `chtop` are skipped so the comparison does not count its own invocation chain.
 
-Known limitation: Safari's WebKit XPC helpers with no "safari" in the
-path (e.g. `com.apple.WebKit.WebContent`) aren't attributed to Safari —
-they're shared system-wide and can't be owned by path alone.
+Known limitation: Safari's shared WebKit XPC helpers cannot be attributed to Safari by path alone.
 
 ## htop theme
 
-Every htop chtop launches (plain `chtop`, `chtop <app>`, drill-downs)
-uses `theme/htop/htoprc`: tree view, bold basenames, no full paths,
-detailed CPU meters, thread names. Applied via `XDG_CONFIG_HOME`, so
-your own `~/.config/htop/htoprc` is never touched.
+`chtop`, `chtop <app>`, and htop passthrough use `theme/htop/htoprc` through `XDG_CONFIG_HOME`. Your own `~/.config/htop/htoprc` is not touched.
 
 ```sh
 chtop --plain        # skip the theme, use your own htop config
-chtop --save-theme   # adopt the theme for real htop too (backs up yours)
+chtop --save-theme   # install the theme for real htop too, backing up yours
 ```
 
-Note: htop rewrites its config on exit, so tweaks you make inside a
-chtop-launched htop (F2 setup etc.) persist in the theme.
+## Development
 
+```sh
+npm run typecheck
+npm test
+npm run demo
+```
+
+The original Python implementation is kept at `legacy/chtop.py` for reference. The current implementation is TypeScript in `src/`, with the launcher in `bin/chtop.cjs`.
+
+Parts of the graphical interface implementation are adapted from the MIT-licensed fix-storage project. See `LICENSE`.

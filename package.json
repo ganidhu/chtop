@@ -1,0 +1,53 @@
+{
+  "name": "chtop",
+  "version": "0.2.0",
+  "description": "Compare two apps side by side in a graphical terminal UI.",
+  "license": "MIT",
+  "author": "the chtop authors",
+  "main": "dist/main.js",
+  "bin": {
+    "chtop": "bin/chtop.cjs"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md",
+    "LICENSE",
+    "theme"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "start": "npm run build && node bin/chtop.cjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test dist/*.test.js dist/*/*.test.js",
+    "demo": "npm run build && node bin/chtop.cjs --demo",
+    "plain": "npm run build && node bin/chtop.cjs --once"
+  },
+  "dependencies": {
+    "@zenbu-labs/pixel": "^0.3.4",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.10",
+    "@types/react": "^18.3.0",
+    "typescript": "^7.0.2"
+  },
+  "trustedDependencies": [
+    "@zenbu-labs/pixel"
+  ],
+  "allowScripts": {
+    "@zenbu-labs/pixel": true
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "cpu": [
+    "arm64",
+    "x64"
+  ]
+}
