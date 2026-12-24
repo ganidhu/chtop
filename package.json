@@ -6,7 +6,7 @@
   "author": "the chtop authors",
   "main": "dist/main.js",
   "bin": {
-    "chtop": "bin/chtop.cjs"
+    "gtop": "bin/chtop.cjs"
   },
   "files": [
     "bin",
