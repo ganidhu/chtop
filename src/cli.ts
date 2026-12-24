@@ -1,4 +1,4 @@
-import type { SortKey } from "./core/processes";
+import { PROCESS_SORT_KEYS, type ProcessSortKey, type SortKey } from "./core/processes";
 
 export interface CliOptions {
   left: string;
@@ -17,24 +17,56 @@ export interface ParseResult {
   help?: boolean;
 }
 
-export const HELP = `chtop: compare two apps side by side.
+export interface HtopOptions {
+  /** Show only this app's processes. */
+  app?: string;
+  mode: "tui" | "once" | "json";
+  demo: boolean;
+  interval: number;
+  sort: ProcessSortKey;
+  tree: boolean;
+  user?: string;
+  /** Row limit for snapshots; the live view scrolls. */
+  top: number;
+  theme?: "light" | "dark";
+}
+
+/** What a command line asks for: one of the two views, or neither. */
+export interface Route {
+  compare?: CliOptions;
+  htop?: HtopOptions;
+  error?: string;
+  help?: boolean;
+}
+
+export const HELP = `chtop: a graphical htop, and a side by side view for two apps.
 
 Usage:
-  chtop <app1> [vs] <app2>       live graphical comparison
+  chtop                          every process, live
+  chtop <app>                    one app's processes, live
+  chtop <app1> [vs] <app2>       live comparison of two apps
   chtop compare <app1> <app2>    same
-  chtop <app1> <app2> --once     one text snapshot
-  chtop <app1> <app2> --text     same as --once
-  chtop <app1> <app2> --json     one JSON snapshot
-  chtop --demo [app1 app2]       made-up live data; reads no processes
+  chtop --demo [app] [app]       made-up data; reads no processes
+  chtop --legacy-htop [app]      the real htop with the chtop theme
+  chtop -- <htop args...>        pass arguments straight to htop
+  chtop --plain                  the real htop with your own config
+  chtop --save-theme             install the chtop theme for htop
 
 Options:
+  --once, --text   print one text snapshot and exit
+  --json           print one JSON snapshot and exit
   --interval <s>   refresh seconds, default 1
-  --sort <k>       cpu, mem or rss, default cpu
-  --top <n>        maximum process rows per app, default 24
+  --sort <k>       cpu, mem or rss, default cpu; without a comparison also time,
+                   virt, shr, pid, ppid, user, pri, ni, state, threads, started
+                   or command
+  --tree           start in tree view
+  --user <name>    only this user's processes
+  --top <n>        process rows in a snapshot, or per compared app, default 24
   --theme <t>      light or dark; default follows the terminal
   -h, --help       show this help
 
-Keys in the live view: q quit · s sort · x swap · space pause · r refresh
+Keys: q quit · / search · \\ filter · s sort · t tree · u user · k kill · space pause · ? all keys
+Keys when comparing: q quit · s sort · x swap · space pause · r refresh
 `;
 
 function numberArg(argv: string[], i: number, name: string): number | null {
@@ -141,4 +173,96 @@ export function parseCli(argv: string[]): ParseResult {
       theme,
     },
   };
+}
+
+const SORT_ALIASES: Record<string, ProcessSortKey> = { rss: "res", pri: "priority", ni: "nice", cmd: "command" };
+
+const VALUE_OPTIONS = ["--interval", "--sort", "--top", "--theme", "--user", "-u"];
+
+/** Apps named on the command line, and whether a comparison was spelled out. */
+export function namedApps(argv: string[]): { apps: string[]; comparing: boolean } {
+  const apps: string[] = [];
+  let comparing = false;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (VALUE_OPTIONS.includes(arg)) i++;
+    else if (arg === "compare" || arg.toLowerCase() === "vs") comparing = true;
+    else if (!arg.startsWith("-")) apps.push(arg);
+  }
+  return { apps, comparing };
+}
+
+/** Picks the view a command line asks for: two apps compare, one or none get the full view. */
+export function route(argv: string[]): Route {
+  if (argv.some((arg) => arg === "-h" || arg === "--help" || arg === "help")) return { help: true };
+  const { apps, comparing } = namedApps(argv);
+  if (comparing || apps.length > 1) {
+    const { options, ...rest } = parseCli(argv);
+    return { compare: options, ...rest };
+  }
+  return parseHtop(argv);
+}
+
+function parseHtop(argv: string[]): Route {
+  const options: HtopOptions = { mode: "tui", demo: false, interval: 1, sort: "cpu", tree: false, top: 24 };
+  for (let i = 0; i < argv.length; i++) {
+    const equals = argv[i].startsWith("--") ? argv[i].indexOf("=") : -1;
+    const name = equals < 0 ? argv[i] : argv[i].slice(0, equals);
+    const value = () => (equals < 0 ? argv[++i] : argv[i].slice(equals + 1));
+    if (equals >= 0 && !VALUE_OPTIONS.includes(name)) return { error: `unknown option ${argv[i]}` };
+    switch (name) {
+      case "--demo":
+        options.demo = true;
+        break;
+      case "--once":
+      case "--text":
+        options.mode = "once";
+        break;
+      case "--json":
+        options.mode = "json";
+        break;
+      case "--tree":
+      case "-t":
+        options.tree = true;
+        break;
+      case "--plain":
+        break;
+      case "--interval": {
+        const seconds = Number(value() || NaN);
+        if (!Number.isFinite(seconds) || seconds <= 0) return { error: "--interval needs a positive number of seconds" };
+        options.interval = seconds;
+        break;
+      }
+      case "--top": {
+        const rows = Number(value() || NaN);
+        if (!Number.isFinite(rows) || rows < 1) return { error: "--top needs a positive number" };
+        options.top = Math.floor(rows);
+        break;
+      }
+      case "--sort": {
+        const key = (value() ?? "").toLowerCase();
+        const sort = SORT_ALIASES[key] ?? PROCESS_SORT_KEYS.find((known) => known === key);
+        if (!sort) return { error: `--sort takes ${PROCESS_SORT_KEYS.join(", ")}` };
+        options.sort = sort;
+        break;
+      }
+      case "--user":
+      case "-u": {
+        const user = value();
+        if (!user || user.startsWith("-")) return { error: "--user needs a user name" };
+        options.user = user;
+        break;
+      }
+      case "--theme": {
+        const theme = value();
+        if (theme !== "light" && theme !== "dark") return { error: "--theme takes light or dark" };
+        options.theme = theme;
+        break;
+      }
+      default:
+        if (argv[i].startsWith("-")) return { error: `unknown option ${argv[i]}` };
+        options.app = argv[i];
+    }
+  }
+  return { htop: options };
 }

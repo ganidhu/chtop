@@ -73,7 +73,11 @@ export class CompareCanvas {
   private edge = 0;
   private model: CompareModel = { segments: [], hover: null, scanning: false, clearing: null };
 
-  constructor(private readonly presenter: Presenter) {}
+  constructor(
+    private readonly presenter: Presenter,
+    /** Dot rows in the bar. Space above them is headroom. */
+    private readonly rows = BAR_ROWS,
+  ) {}
 
   resize(width: number, height: number, cell: number) {
     width = Math.max(1, Math.floor(width));
@@ -96,7 +100,7 @@ export class CompareCanvas {
   }
 
   private get top(): number {
-    return this.height - BAR_ROWS * this.cell;
+    return this.height - this.rows * this.cell;
   }
 
   /** Advances by dt seconds and presents a frame. Returns true while anything is still moving. */
@@ -147,8 +151,8 @@ export class CompareCanvas {
   /** Emits particles for a strip of width `lost` pixels that just vanished at x. */
   private shed(x: number, lost: number, color: Rgb) {
     const scale = this.cell / 8;
-    const count = Math.min(48, Math.ceil((lost / this.cell) * BAR_ROWS * 0.9));
-    const barHeight = BAR_ROWS * this.cell;
+    const count = Math.min(48, Math.ceil((lost / this.cell) * this.rows * 0.9));
+    const barHeight = this.rows * this.cell;
     for (let i = 0; i < count; i++) {
       const span = 0.45 + Math.random() * 0.75;
       this.particles.push({
@@ -286,7 +290,7 @@ export class CompareCanvas {
         within && clearing === segment.id ? Math.max(0, 1 - (segment.x1 - cx) / (cell * 2.5)) : 0;
       const hot = Math.max(lead, burn);
 
-      for (let row = 0; row < BAR_ROWS; row++) {
+      for (let row = 0; row < this.rows; row++) {
         const cy = top + row * cell + cell / 2;
         if (!within) {
           if (segment === undefined || cx > segment.x1 || cx < segment.x0) this.dot(cx, cy, radius * 0.8, WHITE, light ? 0.09 : 0.05, 0);

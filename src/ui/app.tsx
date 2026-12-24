@@ -1,7 +1,7 @@
 // Interface language adapted from govijr/fix-storage (MIT): one monospace
 // face, color and weight for hierarchy, no panels, dot-matrix meters.
 import { Box, Text, useRect, useTerminalColors } from "@zenbu-labs/pixel";
-import type { Color, NodeHandle, Root, Style } from "@zenbu-labs/pixel";
+import type { Color, NodeHandle, Root, Style, TextSpan } from "@zenbu-labs/pixel";
 import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { ago, fmtPct, fmtRss, plural } from "../core/format";
 import { combinedUsage, sortProcs, verdict, type CompareSnapshot, type Group, type Proc } from "../core/processes";
@@ -10,24 +10,24 @@ import { BAR_ROWS, CompareCanvas, HEADROOM_ROWS, type CompareModel } from "./com
 import type { CompareStore, UiState } from "./store";
 import { setTheme, theme, themeFrom, type Theme } from "./theme";
 
-let BG: Rgb = [0, 0, 0];
-let FG: Color = "#e6e6e6";
-let MUTED: Color = "#8c8c8c";
-let FAINT: Color = "#4f4f4f";
-let SOFT: Color = "#b5b5b5";
-let PANEL: Color = "#1c1c1c";
-let TRACK: Color = "#141414";
-let INK: Color = "#ffffff";
-let RED: Color = "#f87171";
-let GREEN: Color = "#4ade80";
-let AMBER: Color = "#fbbf24";
+export let BG: Rgb = [0, 0, 0];
+export let FG: Color = "#e6e6e6";
+export let MUTED: Color = "#8c8c8c";
+export let FAINT: Color = "#4f4f4f";
+export let SOFT: Color = "#b5b5b5";
+export let PANEL: Color = "#1c1c1c";
+export let TRACK: Color = "#141414";
+export let INK: Color = "#ffffff";
+export let RED: Color = "#f87171";
+export let GREEN: Color = "#4ade80";
+export let AMBER: Color = "#fbbf24";
 
-const LEFT_RGB: Rgb = [34, 211, 238];
-const RIGHT_RGB: Rgb = [74, 222, 128];
-let LEFT: Color = "#22d3ee";
-let RIGHT: Color = "#4ade80";
+export const LEFT_RGB: Rgb = [34, 211, 238];
+export const RIGHT_RGB: Rgb = [74, 222, 128];
+export let LEFT: Color = "#22d3ee";
+export let RIGHT: Color = "#4ade80";
 
-function applyTheme(t: Theme) {
+export function applyTheme(t: Theme) {
   setTheme(t);
   const c = (rgb: Rgb): Color => rgba(rgb, 1);
   BG = t.bg;
@@ -45,8 +45,8 @@ function applyTheme(t: Theme) {
   RIGHT = c(RIGHT_RGB);
 }
 
-const rgba = (c: Rgb, a: number): Color => [c[0], c[1], c[2], Math.round(Math.max(0, Math.min(1, a)) * 255)] as unknown as Color;
-const ch = (fs: number, n: number) => fs * 0.6 * n;
+export const rgba = (c: Rgb, a: number): Color => [c[0], c[1], c[2], Math.round(Math.max(0, Math.min(1, a)) * 255)] as unknown as Color;
+export const ch = (fs: number, n: number) => fs * 0.6 * n;
 
 interface Ctx {
   state: UiState;
@@ -54,12 +54,13 @@ interface Ctx {
   fs: number;
 }
 
-function T({
+export function T({
   children,
   fs,
   color = FG,
   bold,
   style,
+  spans,
   onClick,
 }: {
   children: ReactNode;
@@ -67,10 +68,12 @@ function T({
   color?: Color;
   bold?: boolean;
   style?: Style;
+  spans?: TextSpan[];
   onClick?: () => void;
 }) {
   return (
     <Text
+      spans={spans}
       style={{
         fontFamily: "monospace",
         fontSize: fs,
@@ -89,7 +92,7 @@ function T({
   );
 }
 
-function Hint({ k, label, fs, color = MUTED, keyColor = FG, onClick }: { k: string; label: string; fs: number; color?: Color; keyColor?: Color; onClick?: () => void }) {
+export function Hint({ k, label, fs, color = MUTED, keyColor = FG, onClick }: { k: string; label: string; fs: number; color?: Color; keyColor?: Color; onClick?: () => void }) {
   return (
     <Box style={{ flexShrink: 0, pointerShape: onClick ? "pointer" : "default" }} onClick={onClick}>
       <T fs={fs} color={keyColor} bold>
@@ -102,7 +105,7 @@ function Hint({ k, label, fs, color = MUTED, keyColor = FG, onClick }: { k: stri
   );
 }
 
-function hash(a: number, b: number): number {
+export function hash(a: number, b: number): number {
   let h = Math.imul(a + 374761393, 668265263) ^ Math.imul(b + 1274126177, 2246822519);
   h = Math.imul(h ^ (h >>> 13), 3266489917);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
