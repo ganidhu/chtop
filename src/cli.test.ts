@@ -55,7 +55,7 @@ test("full view options work with and without an equals sign", () => {
   const spaced = route(["--demo", "--sort", "time", "--interval", "2", "--tree", "--user", "root", "--top", "5", "--theme", "dark", "--json"]);
   const joined = route(["--demo", "--sort=time", "--interval=2", "-t", "--user=root", "--top=5", "--theme=dark", "--json"]);
   assert.deepEqual(spaced, joined);
-  assert.deepEqual(spaced.htop, { mode: "json", demo: true, interval: 2, sort: "time", tree: true, user: "root", top: 5, theme: "dark" });
+  assert.deepEqual(spaced.htop, { mode: "json", demo: true, interval: 2, sort: "time", tree: true, user: "root", top: 5, theme: "dark", given: ["sort", "interval", "tree", "user", "top", "theme"] });
 });
 
 test("option values are not mistaken for apps", () => {

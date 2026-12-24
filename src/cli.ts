@@ -29,7 +29,11 @@ export interface HtopOptions {
   /** Row limit for snapshots; the live view scrolls. */
   top: number;
   theme?: "light" | "dark";
+  /** Options named on the command line, which win over the saved config. */
+  given?: readonly CliFlag[];
 }
+
+export type CliFlag = "interval" | "sort" | "tree" | "user" | "top" | "theme";
 
 /** What a command line asks for: one of the two views, or neither. */
 export interface Route {
@@ -205,6 +209,7 @@ export function route(argv: string[]): Route {
 
 function parseHtop(argv: string[]): Route {
   const options: HtopOptions = { mode: "tui", demo: false, interval: 1, sort: "cpu", tree: false, top: 24 };
+  const given = new Set<CliFlag>();
   for (let i = 0; i < argv.length; i++) {
     const equals = argv[i].startsWith("--") ? argv[i].indexOf("=") : -1;
     const name = equals < 0 ? argv[i] : argv[i].slice(0, equals);
@@ -224,6 +229,7 @@ function parseHtop(argv: string[]): Route {
       case "--tree":
       case "-t":
         options.tree = true;
+        given.add("tree");
         break;
       case "--plain":
         break;
@@ -231,12 +237,14 @@ function parseHtop(argv: string[]): Route {
         const seconds = Number(value() || NaN);
         if (!Number.isFinite(seconds) || seconds <= 0) return { error: "--interval needs a positive number of seconds" };
         options.interval = seconds;
+        given.add("interval");
         break;
       }
       case "--top": {
         const rows = Number(value() || NaN);
         if (!Number.isFinite(rows) || rows < 1) return { error: "--top needs a positive number" };
         options.top = Math.floor(rows);
+        given.add("top");
         break;
       }
       case "--sort": {
@@ -244,6 +252,7 @@ function parseHtop(argv: string[]): Route {
         const sort = SORT_ALIASES[key] ?? PROCESS_SORT_KEYS.find((known) => known === key);
         if (!sort) return { error: `--sort takes ${PROCESS_SORT_KEYS.join(", ")}` };
         options.sort = sort;
+        given.add("sort");
         break;
       }
       case "--user":
@@ -251,12 +260,14 @@ function parseHtop(argv: string[]): Route {
         const user = value();
         if (!user || user.startsWith("-")) return { error: "--user needs a user name" };
         options.user = user;
+        given.add("user");
         break;
       }
       case "--theme": {
         const theme = value();
         if (theme !== "light" && theme !== "dark") return { error: "--theme takes light or dark" };
         options.theme = theme;
+        given.add("theme");
         break;
       }
       default:
@@ -264,5 +275,6 @@ function parseHtop(argv: string[]): Route {
         options.app = argv[i];
     }
   }
+  if (given.size > 0) options.given = [...given];
   return { htop: options };
 }

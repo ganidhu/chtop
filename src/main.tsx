@@ -2,8 +2,9 @@ import { createRoot } from "@zenbu-labs/pixel";
 import type { EngineKeyEvent } from "@zenbu-labs/pixel";
 import type { ReactElement } from "react";
 import { HELP, route, type CliOptions, type HtopOptions } from "./cli";
+import { loadConfig } from "./core/config";
 import { App } from "./ui/app";
-import { extensions } from "./ui/htop/extensions";
+import { applyStartupConfig, extensions } from "./ui/htop/extensions";
 import { handleKey } from "./ui/htop/keys";
 import { HtopStore } from "./ui/htop/store";
 import { HtopApp } from "./ui/htop/view";
@@ -54,6 +55,7 @@ function compareScreen(options: CliOptions): Screen {
 
 function htopScreen(options: HtopOptions): Screen {
   const store = new HtopStore(options, { onSample: extensions.onSample });
+  applyStartupConfig(store, loadConfig().config, options);
   return {
     title: options.app ? `chtop · ${options.app}` : "chtop",
     store,
