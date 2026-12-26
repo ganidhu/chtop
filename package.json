@@ -1,12 +1,12 @@
 {
   "name": "chtop",
   "version": "0.2.0",
-  "description": "Compare two apps side by side in a graphical terminal UI.",
+  "description": "A graphical htop for the terminal, with a side by side view for comparing two apps.",
   "license": "MIT",
   "author": "the chtop authors",
   "main": "dist/main.js",
   "bin": {
-    "chtop": "bin/chtop.cjs"
+    "gtop": "bin/chtop.cjs"
   },
   "files": [
     "bin",
@@ -20,7 +20,7 @@
     "prepack": "npm run build",
     "start": "npm run build && node bin/chtop.cjs",
     "typecheck": "tsc --noEmit",
-    "test": "npm run build && node --test dist/*.test.js dist/*/*.test.js",
+    "test": "npm run build && node --test $(find dist -name '*.test.js')",
     "demo": "npm run build && node bin/chtop.cjs --demo",
     "plain": "npm run build && node bin/chtop.cjs --once"
   },

@@ -15,34 +15,17 @@ const controlArgs = dashdash >= 0 ? args.slice(0, dashdash) : args;
 const appDir = path.resolve(__dirname, "..");
 const linux = process.platform === "linux";
 
-function helpText() {
-  return `chtop: compare two apps side by side, and launch htop the rest of the time.
-
-Usage:
-  chtop                          launch htop with the chtop theme
-  chtop <app>                    launch htop filtered to one app
-  chtop <app1> [vs] <app2>       live graphical comparison
-  chtop compare <app1> <app2>    same
-  chtop <app1> <app2> --once     one text snapshot
-  chtop <app1> <app2> --json     one JSON snapshot
-  chtop --demo [app1 app2]       made-up live comparison data
-  chtop -- <htop args...>        pass arguments straight to htop
-  chtop --plain                  use your own htop config
-  chtop --save-theme             install the chtop htop theme
-
-Compare options:
-  --interval <s>   refresh seconds, default 1
-  --sort <k>       cpu, mem or rss, default cpu
-  --top <n>        maximum process rows per app, default 24
-  --theme <t>      light or dark; default follows the terminal
-  -h, --help       show this help
-
-Keys in the live compare view: q quit · s sort · x swap · space pause · r refresh
-`;
+function cli() {
+  try {
+    return require(path.join(appDir, "dist", "cli.js"));
+  } catch {
+    process.stderr.write("chtop: the CLI is not built yet. Run npm run build first.\n");
+    process.exit(1);
+  }
 }
 
 if (controlArgs.includes("-h") || controlArgs.includes("--help")) {
-  process.stdout.write(helpText());
+  process.stdout.write(cli().HELP);
   process.exit(0);
 }
 
@@ -63,22 +46,6 @@ function readSetting(file) {
   } catch {
     return null;
   }
-}
-
-function positionalArgs(list) {
-  const positional = [];
-  for (let i = 0; i < list.length; i++) {
-    const arg = list[i];
-    if (arg === "--") break;
-    if (["--interval", "--sort", "--top", "--theme"].includes(arg)) {
-      i++;
-      continue;
-    }
-    if (arg === "compare" || arg.toLowerCase() === "vs") continue;
-    if (arg.startsWith("-")) continue;
-    positional.push(arg);
-  }
-  return positional;
 }
 
 function htopEnvironment(plain) {
@@ -204,27 +171,29 @@ if (controlArgs.includes("--save-theme")) saveTheme();
 
 if (dashdash >= 0) execHtop(args.slice(dashdash + 1), controlArgs.includes("--plain"));
 
-const positional = positionalArgs(args);
 const snapshotRequested = controlArgs.includes("--once") || controlArgs.includes("--text") || controlArgs.includes("--json");
-if (!controlArgs.includes("--demo") && !snapshotRequested && positional.length === 0) execHtop([], controlArgs.includes("--plain"));
-if (!controlArgs.includes("--demo") && !snapshotRequested && positional.length === 1) execHtop([`--filter=${positional[0]}`], controlArgs.includes("--plain"));
-if (positional.length > 2) {
-  process.stderr.write(`chtop: too many apps (${positional.join(" ")}). Compare two at a time.\n`);
+const legacy = controlArgs.includes("--legacy-htop") || controlArgs.includes("--htop");
+const { apps, comparing } = cli().namedApps(controlArgs);
+if (apps.length > 2) {
+  process.stderr.write(`chtop: too many apps (${apps.join(" ")}). Compare two at a time.\n`);
+  process.exit(2);
+}
+if (legacy && (apps.length > 1 || snapshotRequested || controlArgs.includes("--demo"))) {
+  process.stderr.write("chtop: --legacy-htop opens the real htop, for all processes or one app.\n");
+  process.exit(2);
+}
+// --plain has always meant htop with its own config; snapshots and comparisons ignore it.
+if (legacy || (controlArgs.includes("--plain") && apps.length < 2 && !comparing && !snapshotRequested && !controlArgs.includes("--demo"))) {
+  execHtop(apps.length > 0 ? [`--filter=${apps[0]}`] : [], controlArgs.includes("--plain"));
+}
+
+const parsed = cli().route(args);
+if (parsed.error) {
+  process.stderr.write(`chtop: ${parsed.error}\n\n${cli().HELP}`);
   process.exit(2);
 }
 
-try {
-  const parsed = require(path.join(appDir, "dist", "cli.js")).parseCli(args);
-  if (parsed.error) {
-    process.stderr.write(`chtop: ${parsed.error}\n\n${helpText()}`);
-    process.exit(2);
-  }
-} catch (error) {
-  process.stderr.write(`chtop: the CLI is not built yet. Run npm run build first.\n`);
-  process.exit(1);
-}
-
-if (controlArgs.includes("--once") || controlArgs.includes("--text") || controlArgs.includes("--json") || !process.stdout.isTTY || !process.stdin.isTTY) {
+if (snapshotRequested || !process.stdout.isTTY || !process.stdin.isTTY) {
   runPlain();
 } else {
   const pixel = require.resolve("@zenbu-labs/pixel/package.json", { paths: [appDir] });
@@ -235,7 +204,7 @@ if (controlArgs.includes("--once") || controlArgs.includes("--text") || controlA
     const status = result.status === null ? 1 : result.status;
     if (status !== 0 && status !== 130 && linux) {
       process.stderr.write(
-        "chtop: the graphics view stopped. If it keeps failing, `chtop --demo aside rex --once`\n" +
+        "chtop: the graphics view stopped. If it keeps failing, `chtop --demo --once`\n" +
           "checks the text path and the log above helps diagnose the graphics runtime.\n",
       );
     }
