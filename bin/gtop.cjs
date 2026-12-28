@@ -51,31 +51,29 @@ function ansi(rgb, text) {
   return `\x1b[38;2;${rgb[0]};${rgb[1]};${rgb[2]}m${text}`;
 }
 
-/** A one-line dot-matrix loader drawn under the command, until the full screen takes over. */
+/** A one-line shimmer drawn under the command, until the full screen takes over. */
 function startLoader() {
   if (!process.stderr.isTTY) return { stop() {} };
+  const label = "gtop  ·  reading processes";
   let frame = 0;
   let stopped = false;
   const paint = () => {
-    const t = frame * 0.055;
-    let word = "";
-    [..."gtop"].forEach((letter, i) => {
-      const tint = mixRgb(CYAN, GREEN, (Math.sin(t * 1.8 + i * 0.8) + 1) / 2);
-      word += `\x1b[1m${ansi(tint, letter)}`;
+    const t = frame * 0.06;
+    const pos = ((t * 11) % (label.length + 18)) - 9;
+    let line = "\x1b[1m";
+    [...label].forEach((glyph, i) => {
+      if (i === 4) line += "\x1b[22m";
+      const base = mixRgb(CYAN, GREEN, i / Math.max(1, label.length - 1));
+      const glow = Math.exp(-((i - pos) ** 2) / 14);
+      const color = mixRgb(mixRgb(base, [110, 120, 126], 0.35), [255, 255, 255], glow * 0.88);
+      line += ansi(color, glyph);
     });
-    const dots = Array.from({ length: 9 }, (_, i) => {
-      const k = 0.5 + 0.5 * Math.sin(t * 5 - i * 0.55);
-      const glyph = k > 0.72 ? "●" : k > 0.38 ? "•" : "·";
-      const color = k > 0.38 ? mixRgb(CYAN, GREEN, i / 8) : [70, 70, 70];
-      return ansi(color, glyph);
-    }).join(" ");
-    const ellipsis = ".".repeat(1 + (frame % 3)) + " ".repeat(2 - (frame % 3));
-    process.stderr.write(`\r\x1b[2K${word}\x1b[0m  ${dots}  \x1b[38;2;150;150;150mreading processes\x1b[0m ${ansi(CYAN, ellipsis)}`);
+    process.stderr.write(`\r\x1b[2K${line}\x1b[0m`);
     frame++;
   };
   process.stderr.write("\x1b[?25l");
   paint();
-  const timer = setInterval(paint, 55);
+  const timer = setInterval(paint, 60);
   return {
     stop() {
       if (stopped) return;
