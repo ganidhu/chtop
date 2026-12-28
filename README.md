@@ -10,6 +10,15 @@
 
 The interface follows the visual language of [fix-storage](https://github.com/govijr/fix-storage): one monospace face, hierarchy through color and weight, sparse keyboard hints, and animated dot-matrix meters. It uses the MIT-licensed [`@zenbu-labs/pixel`](https://www.npmjs.com/package/@zenbu-labs/pixel) terminal runtime. Your installed `htop` is still one flag away: `gtop --legacy-htop`.
 
+## The name
+
+**gtop** reads two ways:
+
+- **Ganidhu's htop**: a process viewer built by Ganidhu, keeping what htop does well: every process, per-core CPU, memory and swap meters, load and uptime, sorting, search, and a tree view.
+- **Graphical top**: the same idea drawn as a graphical terminal UI on the pixel runtime, so instead of curses text and ASCII bars you get dot-matrix meters, crisp type, and a side-by-side comparison of two apps.
+
+It keeps htop's data and keyboard feel, without htop's 1990s look.
+
 ## Requirements
 
 - macOS or Linux
