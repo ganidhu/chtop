@@ -18,7 +18,7 @@ The interface follows the visual language of [fix-storage](https://github.com/go
 
 ```sh
 npm install
-npm run build
+npm run compile
 ./chtop
 ```
 

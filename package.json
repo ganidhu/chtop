@@ -16,13 +16,12 @@
     "theme"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "prepack": "npm run build",
-    "start": "npm run build && node bin/chtop.cjs",
+    "compile": "tsc -p tsconfig.json",
+    "start": "npm run compile && node bin/chtop.cjs",
     "typecheck": "tsc --noEmit",
-    "test": "npm run build && node --test $(find dist -name '*.test.js')",
-    "demo": "npm run build && node bin/chtop.cjs --demo",
-    "plain": "npm run build && node bin/chtop.cjs --once"
+    "test": "npm run compile && node --test $(find dist -name '*.test.js')",
+    "demo": "npm run compile && node bin/chtop.cjs --demo",
+    "plain": "npm run compile && node bin/chtop.cjs --once"
   },
   "dependencies": {
     "@zenbu-labs/pixel": "^0.3.4",

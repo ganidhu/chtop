@@ -19,7 +19,7 @@ function cli() {
   try {
     return require(path.join(appDir, "dist", "cli.js"));
   } catch {
-    process.stderr.write("chtop: the CLI is not built yet. Run npm run build first.\n");
+    process.stderr.write("chtop: the CLI is not built yet. Run npm run compile first.\n");
     process.exit(1);
   }
 }
