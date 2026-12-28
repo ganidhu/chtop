@@ -1,6 +1,8 @@
-# gtop: Ganidhu's htop and graphical top
+<h1 align="center">
+  <img src="docs/logo/header.png" width="240" alt="gtop">
+</h1>
 
-gtop is Ganidhu's htop and a graphical top.
+<p align="center">Ganidhu's htop and graphical top.</p>
 
 `gtop` opens a live process viewer with everything htop's main screen has: per-core CPU, memory and swap meters, load and uptime, and a sortable, searchable process table with a tree view. `gtop safari` narrows it to one app.
 
