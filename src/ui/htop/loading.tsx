@@ -58,7 +58,7 @@ export function LoadingScreen({ m, width, height }: { m: Metrics; width: number;
   if (gridWidth > width * m.cw - 2 * m.cw) {
     // Very narrow terminal: skip the matrix, keep the wordmark and the motion.
     return (
-      <Box style={{ width: "100%", height: "100%", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: m.rh }}>
+      <Box style={{ width: "100%", flexGrow: 1, flexBasis: 0, flexShrink: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: m.rh }}>
         <Box style={{ gap: m.cw * 2 }}>
           <T fs={m.fs * 2} bold color={rgba(LEFT_RGB, 1)}>gtop</T>
           <T fs={m.fs} color={SOFT}>{".".repeat(1 + (frame % 3))}</T>
@@ -77,7 +77,7 @@ export function LoadingScreen({ m, width, height }: { m: Metrics; width: number;
   };
 
   return (
-    <Box style={{ width: "100%", height: "100%", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: m.fs * 1.4 }}>
+    <Box style={{ width: "100%", flexGrow: 1, flexBasis: 0, flexShrink: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: m.fs * 1.4 }}>
       <Box style={{ flexDirection: "column", gap }}>
         {rows.map((row, r) => (
           <Box key={r} style={{ gap }}>
@@ -112,7 +112,6 @@ export function LoadingScreen({ m, width, height }: { m: Metrics; width: number;
         <T fs={m.fs} color={MUTED}>{".".repeat(1 + (frame % 3))}</T>
         <T fs={m.fs} color={FAINT}>{" ".repeat(3 - (frame % 3))}</T>
       </Box>
-      <T fs={m.fs} color={FAINT}>q quit</T>
     </Box>
   );
 }

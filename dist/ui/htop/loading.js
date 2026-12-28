@@ -45,7 +45,7 @@ function LoadingScreen({ m, width, height }) {
     const sweep = ((time * 14) % (COLS + 12)) - 6;
     if (gridWidth > width * m.cw - 2 * m.cw) {
         // Very narrow terminal: skip the matrix, keep the wordmark and the motion.
-        return ((0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { width: "100%", height: "100%", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: m.rh }, children: [(0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { gap: m.cw * 2 }, children: [(0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs * 2, bold: true, color: (0, app_1.rgba)(app_1.LEFT_RGB, 1), children: "gtop" }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.SOFT, children: ".".repeat(1 + (frame % 3)) })] }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.MUTED, children: "Ganidhu's htop \u00B7 graphical top" }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.FAINT, children: "reading processes" })] }));
+        return ((0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { width: "100%", flexGrow: 1, flexBasis: 0, flexShrink: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: m.rh }, children: [(0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { gap: m.cw * 2 }, children: [(0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs * 2, bold: true, color: (0, app_1.rgba)(app_1.LEFT_RGB, 1), children: "gtop" }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.SOFT, children: ".".repeat(1 + (frame % 3)) })] }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.MUTED, children: "Ganidhu's htop \u00B7 graphical top" }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.FAINT, children: "reading processes" })] }));
     }
     const rows = MATRIX.slice(0, Math.min(ROWS, Math.max(3, Math.floor((height - 8) / (m.rh * 0.82)))));
     const runnerLit = (i) => {
@@ -53,7 +53,7 @@ function LoadingScreen({ m, width, height }) {
         const behind = (head - i + runnerCount) % runnerCount;
         return behind < 6 ? 1 - behind / 6 : 0;
     };
-    return ((0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { width: "100%", height: "100%", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: m.fs * 1.4 }, children: [(0, jsx_runtime_1.jsx)(pixel_1.Box, { style: { flexDirection: "column", gap }, children: rows.map((row, r) => ((0, jsx_runtime_1.jsx)(pixel_1.Box, { style: { gap }, children: Array.from({ length: COLS }, (_, c) => {
+    return ((0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { width: "100%", flexGrow: 1, flexBasis: 0, flexShrink: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: m.fs * 1.4 }, children: [(0, jsx_runtime_1.jsx)(pixel_1.Box, { style: { flexDirection: "column", gap }, children: rows.map((row, r) => ((0, jsx_runtime_1.jsx)(pixel_1.Box, { style: { gap }, children: Array.from({ length: COLS }, (_, c) => {
                         const on = row[c] === "1";
                         const x = c + 0.5;
                         const glow = Math.exp(-((x - sweep) * (x - sweep)) / 7);
@@ -71,5 +71,5 @@ function LoadingScreen({ m, width, height }) {
                     const tint = mix(app_1.LEFT_RGB, app_1.RIGHT_RGB, runnerCount > 1 ? i / (runnerCount - 1) : 0);
                     const color = lit > 0 ? (0, app_1.rgba)(tint, 0.25 + lit * 0.75) : (0, app_1.rgba)(tint, 0.1);
                     return (0, jsx_runtime_1.jsx)(pixel_1.Box, { style: { width: dot, height: dot, cornerRadius: dot / 2, background: color } }, i);
-                }) }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.MUTED, children: "Ganidhu's htop \u00B7 graphical top" }), (0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { gap: m.cw * 2, alignItems: "center" }, children: [(0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.SOFT, children: "reading processes" }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.MUTED, children: ".".repeat(1 + (frame % 3)) }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.FAINT, children: " ".repeat(3 - (frame % 3)) })] }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.FAINT, children: "q quit" })] }));
+                }) }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.MUTED, children: "Ganidhu's htop \u00B7 graphical top" }), (0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { gap: m.cw * 2, alignItems: "center" }, children: [(0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.SOFT, children: "reading processes" }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.MUTED, children: ".".repeat(1 + (frame % 3)) }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.FAINT, children: " ".repeat(3 - (frame % 3)) })] })] }));
 }

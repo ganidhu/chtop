@@ -410,13 +410,11 @@ export function HtopApp({ root, store, hooks, quit }: { root: Root; store: HtopS
     >
       {state.overlay ? (
         <Overlay {...ctx} />
-      ) : !state.snapshot ? (
-        <LoadingScreen m={m} width={width} height={ctx.height} />
       ) : (
         <>
           <TitleBar {...ctx} />
           <Meters {...ctx} />
-          <ProcessTable {...ctx} />
+          {state.snapshot ? <ProcessTable {...ctx} /> : <LoadingScreen m={m} width={width} height={ctx.height} />}
           <Footer {...ctx} />
         </>
       )}
