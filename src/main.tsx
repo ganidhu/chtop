@@ -10,6 +10,16 @@ import { HtopStore } from "./ui/htop/store";
 import { HtopApp } from "./ui/htop/view";
 import { CompareStore } from "./ui/store";
 
+// The launcher draws an inline loader under the command until the full screen is ready.
+const loaderPid = Number(process.env.GTOP_LOADER_PID);
+if (Number.isInteger(loaderPid) && loaderPid > 0) {
+  try {
+    process.kill(loaderPid, "SIGUSR2");
+    // Give the launcher a moment to clear its inline line before the full screen draws.
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+  } catch {}
+}
+
 /** One of the two views: what it draws and how it takes keys. */
 interface Screen {
   title: string;

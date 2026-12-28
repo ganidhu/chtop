@@ -13,7 +13,6 @@ const theme_1 = require("../theme");
 const keys_1 = require("./keys");
 const layout_1 = require("./layout");
 const line_1 = require("./line");
-const loading_1 = require("./loading");
 const meters_1 = require("./meters");
 /** Room for the cursor mark before the first column. */
 const GUTTER = 2;
@@ -284,5 +283,5 @@ function HtopApp({ root, store, hooks, quit }) {
             padding: pad,
             gap: cells ? 0 : fs * 0.4,
             background: (0, app_1.rgba)(app_1.BG, 1),
-        }, children: state.overlay ? ((0, jsx_runtime_1.jsx)(Overlay, { ...ctx })) : ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)(TitleBar, { ...ctx }), (0, jsx_runtime_1.jsx)(Meters, { ...ctx }), state.snapshot ? (0, jsx_runtime_1.jsx)(ProcessTable, { ...ctx }) : (0, jsx_runtime_1.jsx)(loading_1.LoadingScreen, { m: m, width: width, height: ctx.height }), (0, jsx_runtime_1.jsx)(Footer, { ...ctx })] })) }));
+        }, children: state.overlay ? ((0, jsx_runtime_1.jsx)(Overlay, { ...ctx })) : ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)(TitleBar, { ...ctx }), (0, jsx_runtime_1.jsx)(Meters, { ...ctx }), (0, jsx_runtime_1.jsx)(ProcessTable, { ...ctx }), (0, jsx_runtime_1.jsx)(Footer, { ...ctx })] })) }));
 }

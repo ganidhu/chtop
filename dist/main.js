@@ -10,6 +10,16 @@ const keys_1 = require("./ui/htop/keys");
 const store_1 = require("./ui/htop/store");
 const view_1 = require("./ui/htop/view");
 const store_2 = require("./ui/store");
+// The launcher draws an inline loader under the command until the full screen is ready.
+const loaderPid = Number(process.env.GTOP_LOADER_PID);
+if (Number.isInteger(loaderPid) && loaderPid > 0) {
+    try {
+        process.kill(loaderPid, "SIGUSR2");
+        // Give the launcher a moment to clear its inline line before the full screen draws.
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+    }
+    catch { }
+}
 const quit = () => {
     screen.store.stop();
     root.stop();

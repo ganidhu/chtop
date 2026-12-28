@@ -4,7 +4,7 @@
 // Launcher structure adapted from govijr/fix-storage (MIT), mainly for the
 // Linux graphics-runtime preflight and the one-time AppArmor explanation.
 
-const { spawnSync } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -38,6 +38,52 @@ function runPlain(note) {
       process.stderr.write(`gtop: ${error && error.message ? error.message : error}\n`);
       process.exit(1);
     });
+}
+
+const CYAN = [34, 211, 238];
+const GREEN = [74, 222, 128];
+
+function mixRgb(a, b, t) {
+  return a.map((v, i) => Math.round(v + (b[i] - v) * t));
+}
+
+function ansi(rgb, text) {
+  return `\x1b[38;2;${rgb[0]};${rgb[1]};${rgb[2]}m${text}`;
+}
+
+/** A one-line dot-matrix loader drawn under the command, until the full screen takes over. */
+function startLoader() {
+  if (!process.stderr.isTTY) return { stop() {} };
+  let frame = 0;
+  let stopped = false;
+  const paint = () => {
+    const t = frame * 0.055;
+    let word = "";
+    [..."gtop"].forEach((letter, i) => {
+      const tint = mixRgb(CYAN, GREEN, (Math.sin(t * 1.8 + i * 0.8) + 1) / 2);
+      word += `\x1b[1m${ansi(tint, letter)}`;
+    });
+    const dots = Array.from({ length: 9 }, (_, i) => {
+      const k = 0.5 + 0.5 * Math.sin(t * 5 - i * 0.55);
+      const glyph = k > 0.72 ? "●" : k > 0.38 ? "•" : "·";
+      const color = k > 0.38 ? mixRgb(CYAN, GREEN, i / 8) : [70, 70, 70];
+      return ansi(color, glyph);
+    }).join(" ");
+    const ellipsis = ".".repeat(1 + (frame % 3)) + " ".repeat(2 - (frame % 3));
+    process.stderr.write(`\r\x1b[2K${word}\x1b[0m  ${dots}  \x1b[38;2;150;150;150mreading processes\x1b[0m ${ansi(CYAN, ellipsis)}`);
+    frame++;
+  };
+  process.stderr.write("\x1b[?25l");
+  paint();
+  const timer = setInterval(paint, 55);
+  return {
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      clearInterval(timer);
+      process.stderr.write("\r\x1b[2K\x1b[?25h");
+    },
+  };
 }
 
 function readSetting(file) {
@@ -167,6 +213,34 @@ function linuxPreflight(pixelDir) {
   return true;
 }
 
+function launchGraphical(bin) {
+  return new Promise((resolve) => {
+    const loader = startLoader();
+    const child = spawn(process.execPath, [bin, appDir, "--", ...args], {
+      stdio: "inherit",
+      env: { ...process.env, GTOP_LOADER_PID: String(process.pid) },
+    });
+    let settled = false;
+    const stopLoader = () => loader.stop();
+    const finish = (status) => {
+      if (settled) return;
+      settled = true;
+      process.off("SIGUSR2", stopLoader);
+      loader.stop();
+      resolve(status);
+    };
+    process.on("SIGUSR2", stopLoader);
+    process.on("SIGINT", () => {});
+    process.on("SIGTERM", () => {
+      try {
+        child.kill("SIGTERM");
+      } catch {}
+    });
+    child.on("error", () => finish(1));
+    child.on("close", (code, signal) => finish(code ?? (signal === "SIGINT" ? 130 : signal ? 128 : 1)));
+  });
+}
+
 if (controlArgs.includes("--save-theme")) saveTheme();
 
 if (dashdash >= 0) execHtop(args.slice(dashdash + 1), controlArgs.includes("--plain"));
@@ -200,14 +274,14 @@ if (snapshotRequested || !process.stdout.isTTY || !process.stdin.isTTY) {
   const pixelDir = path.dirname(pixel);
   if (!linux || linuxPreflight(pixelDir)) {
     const bin = path.join(pixelDir, "dist", "bin.js");
-    const result = spawnSync(process.execPath, [bin, appDir, "--", ...args], { stdio: "inherit" });
-    const status = result.status === null ? 1 : result.status;
-    if (status !== 0 && status !== 130 && linux) {
-      process.stderr.write(
-        "gtop: the graphics view stopped. If it keeps failing, `gtop --demo --once`\n" +
-          "checks the text path and the log above helps diagnose the graphics runtime.\n",
-      );
-    }
-    process.exit(status);
+    launchGraphical(bin).then((status) => {
+      if (status !== 0 && status !== 130 && linux) {
+        process.stderr.write(
+          "gtop: the graphics view stopped. If it keeps failing, `gtop --demo --once`\n" +
+            "checks the text path and the log above helps diagnose the graphics runtime.\n",
+        );
+      }
+      process.exit(status);
+    });
   }
 }

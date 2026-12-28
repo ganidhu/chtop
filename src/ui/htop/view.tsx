@@ -13,7 +13,6 @@ import type { HtopHooks, OverlayProps } from "./hooks";
 import { openOverlay } from "./keys";
 import { visibleChoices } from "./layout";
 import { Line } from "./line";
-import { LoadingScreen } from "./loading";
 import { addDots, CoreMeters, Meter, Spans, type Metrics } from "./meters";
 import type { HtopState, HtopStore, Prompt } from "./store";
 
@@ -414,7 +413,7 @@ export function HtopApp({ root, store, hooks, quit }: { root: Root; store: HtopS
         <>
           <TitleBar {...ctx} />
           <Meters {...ctx} />
-          {state.snapshot ? <ProcessTable {...ctx} /> : <LoadingScreen m={m} width={width} height={ctx.height} />}
+          <ProcessTable {...ctx} />
           <Footer {...ctx} />
         </>
       )}
