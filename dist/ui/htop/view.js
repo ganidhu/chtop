@@ -13,6 +13,7 @@ const theme_1 = require("../theme");
 const keys_1 = require("./keys");
 const layout_1 = require("./layout");
 const line_1 = require("./line");
+const loading_1 = require("./loading");
 const meters_1 = require("./meters");
 /** Room for the cursor mark before the first column. */
 const GUTTER = 2;
@@ -252,7 +253,7 @@ const KEYS = [
 function BuiltInHelp({ hooks, m, onClose }) {
     const missing = { i: "inspect", "f7 f8": "renice", "S  f2": "setup" };
     const keys = KEYS.filter(([key]) => !(key in missing) || hooks.slots?.[missing[key]]);
-    return ((0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { flexDirection: "column", width: "100%", height: "100%" }, children: [(0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { height: m.rh * 2, gap: m.cw * 2, flexShrink: 0 }, children: [(0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, bold: true, children: "gtop" }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.FAINT, children: "keys" })] }), keys.map(([key, what]) => ((0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { height: m.rh, flexShrink: 0 }, children: [(0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, bold: true, style: { width: m.cw * 28 }, children: key }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.MUTED, children: what })] }, key))), (0, jsx_runtime_1.jsx)(pixel_1.Box, { style: { flexGrow: 1 } }), (0, jsx_runtime_1.jsx)(app_1.Hint, { fs: m.fs, k: "esc", label: "back", onClick: onClose })] }));
+    return ((0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { flexDirection: "column", width: "100%", height: "100%" }, children: [(0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { height: m.rh * 2, gap: m.cw * 2, flexShrink: 0 }, children: [(0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, bold: true, children: "gtop" }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.FAINT, children: "Ganidhu's htop \u00B7 graphical top" }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.FAINT, children: "keys" })] }), keys.map(([key, what]) => ((0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { height: m.rh, flexShrink: 0 }, children: [(0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, bold: true, style: { width: m.cw * 28 }, children: key }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.MUTED, children: what })] }, key))), (0, jsx_runtime_1.jsx)(pixel_1.Box, { style: { flexGrow: 1 } }), (0, jsx_runtime_1.jsx)(app_1.Hint, { fs: m.fs, k: "esc", label: "back", onClick: onClose })] }));
 }
 function Overlay({ root, state, store, hooks, m }) {
     if (!state.overlay)
@@ -283,5 +284,5 @@ function HtopApp({ root, store, hooks, quit }) {
             padding: pad,
             gap: cells ? 0 : fs * 0.4,
             background: (0, app_1.rgba)(app_1.BG, 1),
-        }, children: state.overlay ? ((0, jsx_runtime_1.jsx)(Overlay, { ...ctx })) : ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)(TitleBar, { ...ctx }), (0, jsx_runtime_1.jsx)(Meters, { ...ctx }), (0, jsx_runtime_1.jsx)(ProcessTable, { ...ctx }), (0, jsx_runtime_1.jsx)(Footer, { ...ctx })] })) }));
+        }, children: state.overlay ? ((0, jsx_runtime_1.jsx)(Overlay, { ...ctx })) : !state.snapshot ? ((0, jsx_runtime_1.jsx)(loading_1.LoadingScreen, { m: m, width: width, height: ctx.height })) : ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [(0, jsx_runtime_1.jsx)(TitleBar, { ...ctx }), (0, jsx_runtime_1.jsx)(Meters, { ...ctx }), (0, jsx_runtime_1.jsx)(ProcessTable, { ...ctx }), (0, jsx_runtime_1.jsx)(Footer, { ...ctx })] })) }));
 }

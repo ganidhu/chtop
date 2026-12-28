@@ -5,7 +5,7 @@ exports.parseCli = parseCli;
 exports.namedApps = namedApps;
 exports.route = route;
 const processes_1 = require("./core/processes");
-exports.HELP = `gtop: a graphical htop, and a side by side view for two apps.
+exports.HELP = `gtop: Ganidhu's htop and graphical top, with a side by side view for two apps.
 
 Usage:
   gtop                          every process, live

@@ -13,6 +13,7 @@ import type { HtopHooks, OverlayProps } from "./hooks";
 import { openOverlay } from "./keys";
 import { visibleChoices } from "./layout";
 import { Line } from "./line";
+import { LoadingScreen } from "./loading";
 import { addDots, CoreMeters, Meter, Spans, type Metrics } from "./meters";
 import type { HtopState, HtopStore, Prompt } from "./store";
 
@@ -358,6 +359,7 @@ function BuiltInHelp({ hooks, m, onClose }: { hooks: HtopHooks; m: Metrics; onCl
     <Box style={{ flexDirection: "column", width: "100%", height: "100%" }}>
       <Box style={{ height: m.rh * 2, gap: m.cw * 2, flexShrink: 0 }}>
         <T fs={m.fs} bold>gtop</T>
+        <T fs={m.fs} color={FAINT}>Ganidhu's htop · graphical top</T>
         <T fs={m.fs} color={FAINT}>keys</T>
       </Box>
       {keys.map(([key, what]) => (
@@ -408,6 +410,8 @@ export function HtopApp({ root, store, hooks, quit }: { root: Root; store: HtopS
     >
       {state.overlay ? (
         <Overlay {...ctx} />
+      ) : !state.snapshot ? (
+        <LoadingScreen m={m} width={width} height={ctx.height} />
       ) : (
         <>
           <TitleBar {...ctx} />

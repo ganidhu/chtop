@@ -43,7 +43,7 @@ export interface Route {
   help?: boolean;
 }
 
-export const HELP = `gtop: a graphical htop, and a side by side view for two apps.
+export const HELP = `gtop: Ganidhu's htop and graphical top, with a side by side view for two apps.
 
 Usage:
   gtop                          every process, live
