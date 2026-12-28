@@ -171,7 +171,7 @@ function TextMeter({ label, value, color = FG, m }: { label: string; value: stri
   );
 }
 
-/** One header meter. Kinds chtop has no reading for draw nothing. */
+/** One header meter. Kinds gtop has no reading for draw nothing. */
 export function Meter({ spec, root, system, width, m }: { spec: MeterSpec; root: Root; system: HtopSnapshot["system"]; width: number; m: Metrics }) {
   const { memory, swap } = system;
   const measured = (label: string, value: string, segments: Segment[]) =>

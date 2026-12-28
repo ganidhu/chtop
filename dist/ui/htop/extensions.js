@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.extensions = exports.identifyProcess = exports.CHTOP_HELP = exports.currentConfig = void 0;
+exports.extensions = exports.identifyProcess = exports.GTOP_HELP = exports.currentConfig = void 0;
 exports.applyConfig = applyConfig;
 exports.applyStartupConfig = applyStartupConfig;
 exports.guardTargets = guardTargets;
@@ -58,7 +58,7 @@ const section = (title, ...entries) => ({
     entries: entries.map(([keys, action]) => ({ keys, action })),
 });
 /** The keys the main screen and its overlays really handle. */
-exports.CHTOP_HELP = [
+exports.GTOP_HELP = [
     section("move", ["↑ ↓ j", "select a process"], ["pgup pgdn", "move one page"], ["home g", "first process"], ["end G", "last process"], ["← →", "scroll long commands sideways"]),
     section("find", ["f3 /", "search by command, as you type"], ["n", "next match, shift-f3 previous while searching"], ["f4 \\", "filter by command"], ["u", "show one user's processes"], ["esc", "clear the filter, then the user, then quit"]),
     section("sort", ["s", "next sort column"], ["f6 > <", "choose the sort column"], ["P", "sort by CPU"], ["M", "sort by memory"], ["T", "sort by time"], ["N", "sort by PID"], ["I", "reverse the order"]),
@@ -119,7 +119,7 @@ function guardTargets(targets, identify = exports.identifyProcess) {
             return failed(pid, "EUNKNOWN", "was not selected, nothing done");
         const label = `${pid} ${target.name}`;
         if (pid <= 1)
-            return failed(pid, "EPERM", `${label} keeps the system running, so chtop leaves it alone`);
+            return failed(pid, "EPERM", `${label} keeps the system running, so gtop leaves it alone`);
         const now = identify(pid);
         if (!now.alive || !sameProcess(now, target))
             return failed(pid, "ESRCH", `${label} has already exited, nothing done`);
@@ -161,7 +161,7 @@ const asRows = (targets) => targets;
 exports.extensions = {
     onKey: modals_1.dispatchModalKey,
     slots: {
-        help: ({ fs, onClose }) => (0, jsx_runtime_1.jsx)(modals_1.HelpModal, { fs: fs, onClose: onClose, sections: exports.CHTOP_HELP }),
+        help: ({ fs, onClose }) => (0, jsx_runtime_1.jsx)(modals_1.HelpModal, { fs: fs, onClose: onClose, sections: exports.GTOP_HELP }),
         setup: ({ fs, onClose, store }) => ((0, jsx_runtime_1.jsx)(modals_1.SetupModal, { fs: fs, onClose: onClose, config: (0, exports.currentConfig)(), onChange: (next) => applyConfig(store, next), onSaved: (next) => applyConfig(store, next) })),
         inspect: ({ fs, onClose, target }) => (target ? (0, jsx_runtime_1.jsx)(modals_1.InspectModal, { fs: fs, onClose: onClose, pid: target.pid, name: target.name }) : null),
         signal: ({ fs, onClose, targets, store }) => ((0, jsx_runtime_1.jsx)(modals_1.SignalModal, { fs: fs, onClose: onClose, targets: targets, onSent: () => void store.refresh(), send: safeSend(asRows(targets), { demo: store.options.demo }) })),

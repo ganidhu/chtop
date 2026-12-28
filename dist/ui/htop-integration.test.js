@@ -89,7 +89,7 @@ function saved() {
     strict_1.default.equal(store.get().tree, true);
 });
 (0, node_test_1.default)("the help overlay lists only keys that work", () => {
-    const text = extensions_1.CHTOP_HELP.flatMap((part) => part.entries.map((entry) => `${entry.keys} ${entry.action}`)).join("\n");
+    const text = extensions_1.GTOP_HELP.flatMap((part) => part.entries.map((entry) => `${entry.keys} ${entry.action}`)).join("\n");
     strict_1.default.match(text, /space pause or resume/);
     for (const unsupported of [/ctrl-a/, /ctrl-e/, /\btag/, /\bF\b/, /\bH\b/, /\bZ\b/, /\bK\b/, /affinity/, /strace|system calls/, /0-9/]) {
         strict_1.default.doesNotMatch(text, unsupported);

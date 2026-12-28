@@ -1,12 +1,12 @@
 {
-  "name": "chtop",
+  "name": "gtop",
   "version": "0.2.0",
   "description": "A graphical htop for the terminal, with a side by side view for comparing two apps.",
   "license": "MIT",
-  "author": "the chtop authors",
+  "author": "the gtop authors",
   "main": "dist/main.js",
   "bin": {
-    "gtop": "bin/chtop.cjs"
+    "gtop": "bin/gtop.cjs"
   },
   "files": [
     "bin",
@@ -17,11 +17,11 @@
   ],
   "scripts": {
     "compile": "tsc -p tsconfig.json",
-    "start": "npm run compile && node bin/chtop.cjs",
+    "start": "npm run compile && node bin/gtop.cjs",
     "typecheck": "tsc --noEmit",
     "test": "npm run compile && node --test $(find dist -name '*.test.js')",
-    "demo": "npm run compile && node bin/chtop.cjs --demo",
-    "plain": "npm run compile && node bin/chtop.cjs --once"
+    "demo": "npm run compile && node bin/gtop.cjs --demo",
+    "plain": "npm run compile && node bin/gtop.cjs --once"
   },
   "dependencies": {
     "@zenbu-labs/pixel": "^0.3.4",

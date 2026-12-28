@@ -216,7 +216,7 @@ function Header({ state, fs }: Ctx) {
   return (
     <Box style={{ justifyContent: "space-between", gap: fs * 2, flexShrink: 0 }}>
       <Box style={{ flexShrink: 0 }}>
-        <T fs={fs} bold>chtop</T>
+        <T fs={fs} bold>gtop</T>
         <T fs={fs} color={FAINT} style={{ margin: { left: ch(fs, 2) } }}>compare</T>
         <T fs={fs} color={LEFT} bold style={{ margin: { left: ch(fs, 2) } }}>{left.query || "…"}</T>
         <T fs={fs} color={FAINT} style={{ margin: { left: ch(fs, 1), right: ch(fs, 1) } }}>vs</T>

@@ -15,7 +15,7 @@ import {
   THEME_MODES,
   toggleColumn,
   visibleColumns,
-  type ChtopConfig,
+  type GtopConfig,
   type ColumnId,
   type DisplayConfig,
   type MeterConfig,
@@ -29,18 +29,18 @@ export type SetupSection = "columns" | "meters" | "display";
 
 export interface SetupModalProps extends ModalProps {
   /** The config in effect when the modal opens. Edits stay in the modal until saved. */
-  config: ChtopConfig;
-  /** Where saving writes; ~/.config/chtop/config.json by default. */
+  config: GtopConfig;
+  /** Where saving writes; ~/.config/gtop/config.json by default. */
   path?: string;
   initialSection?: SetupSection;
   /** Called on every edit for live preview, and with the original config on discard. */
-  onChange?: (config: ChtopConfig) => void;
+  onChange?: (config: GtopConfig) => void;
   /** Called after the file is written. */
-  onSaved?: (config: ChtopConfig) => void;
+  onSaved?: (config: GtopConfig) => void;
   /** Problems found while loading, from loadConfig. */
   issues?: readonly string[];
   /** Replaces the file write, for demo mode and tests. */
-  save?: (config: ChtopConfig, path: string) => SaveResult;
+  save?: (config: GtopConfig, path: string) => SaveResult;
 }
 
 const SECTIONS = [
@@ -101,7 +101,7 @@ export interface SetupRow {
   value: string;
   on?: boolean;
   /** Steps the setting; a toggle ignores the direction. */
-  change: (config: ChtopConfig, step: 1 | -1) => ChtopConfig;
+  change: (config: GtopConfig, step: 1 | -1) => GtopConfig;
 }
 
 const cycle = <V,>(list: readonly V[], value: V, step: number): V => list[(list.indexOf(value) + step + list.length) % list.length];
@@ -112,7 +112,7 @@ export function stepRefresh(ms: number, step: 1 | -1): number {
   return clampRefresh(ms + step * (edge < 1000 ? 100 : edge < 10_000 ? 500 : 5000));
 }
 
-export function displayRows(config: ChtopConfig): SetupRow[] {
+export function displayRows(config: GtopConfig): SetupRow[] {
   return [
     ...TOGGLES.map(([key, label]): SetupRow => ({
       id: key,
@@ -136,18 +136,18 @@ export interface MeterRow {
   meter: MeterConfig | null;
 }
 
-export function meterRows(config: ChtopConfig): MeterRow[] {
+export function meterRows(config: GtopConfig): MeterRow[] {
   return (["left", "right"] as const).flatMap((side) => [...config.meters[side].map((meter, index): MeterRow => ({ side, index, meter })), { side, index: config.meters[side].length, meter: null }]);
 }
 
 /** One edit to the selected meter row, with the cursor following the meter. */
-export function editMeters(config: ChtopConfig, cursor: number, action: "add" | "remove" | "up" | "down" | "side" | "type" | "type-back" | "style"): { config: ChtopConfig; cursor: number } {
+export function editMeters(config: GtopConfig, cursor: number, action: "add" | "remove" | "up" | "down" | "side" | "type" | "type-back" | "style"): { config: GtopConfig; cursor: number } {
   const row = meterRows(config)[cursor];
   const same = { config, cursor };
   if (!row) return same;
   const { side, index, meter } = row;
   const list = config.meters[side];
-  const cursorOf = (next: ChtopConfig, at: MeterSide, position: number) => (at === "left" ? position : next.meters.left.length + 1 + position);
+  const cursorOf = (next: GtopConfig, at: MeterSide, position: number) => (at === "left" ? position : next.meters.left.length + 1 + position);
   if (action === "add") {
     if (!canAddMeter(config, side)) return same;
     const used = [...config.meters.left, ...config.meters.right].map((entry) => entry.type);
@@ -184,7 +184,7 @@ export function editMeters(config: ChtopConfig, cursor: number, action: "add" | 
 
 type Notice = { text: string; tone: "good" | "bad" | "ask" } | null;
 
-const same = (a: ChtopConfig, b: ChtopConfig) => JSON.stringify(a) === JSON.stringify(b);
+const same = (a: GtopConfig, b: GtopConfig) => JSON.stringify(a) === JSON.stringify(b);
 
 export function SetupModal({ config, fs, onClose, path = defaultConfigPath(), initialSection = "columns", onChange, onSaved, issues = [], save = saveConfig }: SetupModalProps) {
   const { fg, soft, muted, faint, red, green, amber, accent } = palette();
@@ -196,8 +196,8 @@ export function SetupModal({ config, fs, onClose, path = defaultConfigPath(), in
   const [leaving, setLeaving, getLeaving] = useLive(false);
   const [notice, setNotice] = useLive<Notice>(issues.length > 0 ? { text: `ignored in the config file: ${issues[0]}${issues.length > 1 ? `, and ${issues.length - 1} more` : ""}`, tone: "ask" } : null);
 
-  const countOf = (from: ChtopConfig, at: SetupSection) => (at === "columns" ? from.columns.length : at === "meters" ? meterRows(from).length : displayRows(from).length);
-  const edit = (next: ChtopConfig, at = getCursor()) => {
+  const countOf = (from: GtopConfig, at: SetupSection) => (at === "columns" ? from.columns.length : at === "meters" ? meterRows(from).length : displayRows(from).length);
+  const edit = (next: GtopConfig, at = getCursor()) => {
     setCursor(at);
     if (same(next, getDraft())) return;
     setDraft(next);

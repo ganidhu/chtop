@@ -6,13 +6,13 @@ import test, { type TestContext } from "node:test";
 import { COLUMN_IDS, defaultConfig, defaultConfigPath, loadConfig, moveColumn, sanitizeConfig, saveConfig, toggleColumn, visibleColumns } from "./config";
 
 function tempDir(t: TestContext): string {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "chtop-config-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "gtop-config-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
 
-test("the default path is ~/.config/chtop/config.json", () => {
-  assert.equal(defaultConfigPath("/home/me"), "/home/me/.config/chtop/config.json");
+test("the default path is ~/.config/gtop/config.json", () => {
+  assert.equal(defaultConfigPath("/home/me"), "/home/me/.config/gtop/config.json");
 });
 
 test("a missing file gives defaults without an error", (t) => {

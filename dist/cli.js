@@ -5,18 +5,18 @@ exports.parseCli = parseCli;
 exports.namedApps = namedApps;
 exports.route = route;
 const processes_1 = require("./core/processes");
-exports.HELP = `chtop: a graphical htop, and a side by side view for two apps.
+exports.HELP = `gtop: a graphical htop, and a side by side view for two apps.
 
 Usage:
-  chtop                          every process, live
-  chtop <app>                    one app's processes, live
-  chtop <app1> [vs] <app2>       live comparison of two apps
-  chtop compare <app1> <app2>    same
-  chtop --demo [app] [app]       made-up data; reads no processes
-  chtop --legacy-htop [app]      the real htop with the chtop theme
-  chtop -- <htop args...>        pass arguments straight to htop
-  chtop --plain                  the real htop with your own config
-  chtop --save-theme             install the chtop theme for htop
+  gtop                          every process, live
+  gtop <app>                    one app's processes, live
+  gtop <app1> [vs] <app2>       live comparison of two apps
+  gtop compare <app1> <app2>    same
+  gtop --demo [app] [app]       made-up data; reads no processes
+  gtop --legacy-htop [app]      the real htop with the gtop theme
+  gtop -- <htop args...>        pass arguments straight to htop
+  gtop --plain                  the real htop with your own config
+  gtop --save-theme             install the gtop theme for htop
 
 Options:
   --once, --text   print one text snapshot and exit

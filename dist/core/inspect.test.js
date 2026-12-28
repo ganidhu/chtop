@@ -126,7 +126,7 @@ const TABLE = `    1     0 root   0 Ss   10-01:00:00  0.1  0.2  9000 /sbin/launc
 });
 (0, node_test_1.default)("a live process can be inspected, and is reported as exited once gone", async () => {
     const cwd = (0, node_fs_1.realpathSync)(node_os_1.default.tmpdir());
-    const child = (0, node_child_process_1.spawn)("sleep", ["30"], { cwd, stdio: "ignore", env: { PATH: process.env.PATH, CHTOP_TEST: "a b=c" } });
+    const child = (0, node_child_process_1.spawn)("sleep", ["30"], { cwd, stdio: "ignore", env: { PATH: process.env.PATH, GTOP_TEST: "a b=c" } });
     await (0, node_events_1.once)(child, "spawn");
     const pid = child.pid;
     try {
@@ -137,7 +137,7 @@ const TABLE = `    1     0 root   0 Ss   10-01:00:00  0.1  0.2  9000 /sbin/launc
         if (process.platform === "linux") {
             strict_1.default.deepEqual(overview.data.cwd, { ok: true, data: cwd });
             const env = await (0, inspect_1.readEnvironment)(pid);
-            strict_1.default.equal(env.ok && env.data.find((entry) => entry.name === "CHTOP_TEST")?.value, "a b=c");
+            strict_1.default.equal(env.ok && env.data.find((entry) => entry.name === "GTOP_TEST")?.value, "a b=c");
             const files = await (0, inspect_1.readOpenFiles)(pid);
             strict_1.default.ok(files.ok && files.data.some((file) => file.name === "/dev/null"));
         }

@@ -118,7 +118,7 @@ function LabelledMeter({ label, value, segments, root, width, m }) {
 function TextMeter({ label, value, color = app_1.FG, m }) {
     return ((0, jsx_runtime_1.jsxs)(pixel_1.Box, { style: { alignItems: "center", gap: m.cw, height: m.rh, flexShrink: 0 }, children: [(0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: app_1.MUTED, style: { width: LABEL * m.cw }, children: label }), (0, jsx_runtime_1.jsx)(app_1.T, { fs: m.fs, color: color, children: value })] }));
 }
-/** One header meter. Kinds chtop has no reading for draw nothing. */
+/** One header meter. Kinds gtop has no reading for draw nothing. */
 function Meter({ spec, root, system, width, m }) {
     const { memory, swap } = system;
     const measured = (label, value, segments) => spec.style === "text" ? (0, jsx_runtime_1.jsx)(TextMeter, { label: label, value: value, m: m }) : (0, jsx_runtime_1.jsx)(LabelledMeter, { label: label, value: value, segments: segments, root: root, width: width, m: m });

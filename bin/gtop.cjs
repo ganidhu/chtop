@@ -19,7 +19,7 @@ function cli() {
   try {
     return require(path.join(appDir, "dist", "cli.js"));
   } catch {
-    process.stderr.write("chtop: the CLI is not built yet. Run npm run compile first.\n");
+    process.stderr.write("gtop: the CLI is not built yet. Run npm run compile first.\n");
     process.exit(1);
   }
 }
@@ -30,12 +30,12 @@ if (controlArgs.includes("-h") || controlArgs.includes("--help")) {
 }
 
 function runPlain(note) {
-  if (note) process.stderr.write(`chtop: ${note}\n\n`);
+  if (note) process.stderr.write(`gtop: ${note}\n\n`);
   require(path.join(appDir, "dist", "plain-entry.js"))
     .runPlain(args)
     .then((code) => process.exit(code))
     .catch((error) => {
-      process.stderr.write(`chtop: ${error && error.message ? error.message : error}\n`);
+      process.stderr.write(`gtop: ${error && error.message ? error.message : error}\n`);
       process.exit(1);
     });
 }
@@ -62,7 +62,7 @@ function execHtop(htopArgs, plain) {
     env: htopEnvironment(plain),
   });
   if (result.error) {
-    process.stderr.write(`chtop: cannot launch htop: ${result.error.message}\n`);
+    process.stderr.write(`gtop: cannot launch htop: ${result.error.message}\n`);
     process.exit(1);
   }
   process.exit(result.status === null ? 1 : result.status);
@@ -73,16 +73,16 @@ function saveTheme() {
   const destinationDir = path.join(require("node:os").homedir(), ".config", "htop");
   const destination = path.join(destinationDir, "htoprc");
   if (!fs.existsSync(source)) {
-    process.stderr.write("chtop: theme file missing, cannot install\n");
+    process.stderr.write("gtop: theme file missing, cannot install\n");
     process.exit(1);
   }
   fs.mkdirSync(destinationDir, { recursive: true });
   if (fs.existsSync(destination)) {
     fs.copyFileSync(destination, `${destination}.bak`);
-    process.stdout.write(`chtop: backed up ${destination} -> ${destination}.bak\n`);
+    process.stdout.write(`gtop: backed up ${destination} -> ${destination}.bak\n`);
   }
   fs.copyFileSync(source, destination);
-  process.stdout.write(`chtop: theme installed to ${destination}\n`);
+  process.stdout.write(`gtop: theme installed to ${destination}\n`);
   process.exit(0);
 }
 
@@ -148,10 +148,10 @@ function linuxPreflight(pixelDir) {
     const script = path.join(pixelDir, "scripts", "apparmor.sh");
     const command = `sudo bash ${script} ${resolved}`;
     process.stderr.write(
-      "chtop: one-time setup for the graphics view.\n\n" +
+      "gtop: one-time setup for the graphics view.\n\n" +
         "Its bundled chromium sandbox needs user namespaces, which this system (Ubuntu 23.10\n" +
         `and later) allows only for programs with an AppArmor profile. This writes one, for\n` +
-        `chtop's own copy of chromium only, at ${profile}.\n` +
+        `gtop's own copy of chromium only, at ${profile}.\n` +
         "It needs sudo once; later runs need nothing.\n\n",
     );
     if (require("node:tty").isatty(0) && confirm("Set it up now? [y/N] ")) {
@@ -175,11 +175,11 @@ const snapshotRequested = controlArgs.includes("--once") || controlArgs.includes
 const legacy = controlArgs.includes("--legacy-htop") || controlArgs.includes("--htop");
 const { apps, comparing } = cli().namedApps(controlArgs);
 if (apps.length > 2) {
-  process.stderr.write(`chtop: too many apps (${apps.join(" ")}). Compare two at a time.\n`);
+  process.stderr.write(`gtop: too many apps (${apps.join(" ")}). Compare two at a time.\n`);
   process.exit(2);
 }
 if (legacy && (apps.length > 1 || snapshotRequested || controlArgs.includes("--demo"))) {
-  process.stderr.write("chtop: --legacy-htop opens the real htop, for all processes or one app.\n");
+  process.stderr.write("gtop: --legacy-htop opens the real htop, for all processes or one app.\n");
   process.exit(2);
 }
 // --plain has always meant htop with its own config; snapshots and comparisons ignore it.
@@ -189,7 +189,7 @@ if (legacy || (controlArgs.includes("--plain") && apps.length < 2 && !comparing 
 
 const parsed = cli().route(args);
 if (parsed.error) {
-  process.stderr.write(`chtop: ${parsed.error}\n\n${cli().HELP}`);
+  process.stderr.write(`gtop: ${parsed.error}\n\n${cli().HELP}`);
   process.exit(2);
 }
 
@@ -204,7 +204,7 @@ if (snapshotRequested || !process.stdout.isTTY || !process.stdin.isTTY) {
     const status = result.status === null ? 1 : result.status;
     if (status !== 0 && status !== 130 && linux) {
       process.stderr.write(
-        "chtop: the graphics view stopped. If it keeps failing, `chtop --demo --once`\n" +
+        "gtop: the graphics view stopped. If it keeps failing, `gtop --demo --once`\n" +
           "checks the text path and the log above helps diagnose the graphics runtime.\n",
       );
     }

@@ -10,12 +10,12 @@ const node_path_1 = __importDefault(require("node:path"));
 const node_test_1 = __importDefault(require("node:test"));
 const config_1 = require("./config");
 function tempDir(t) {
-    const dir = (0, node_fs_1.mkdtempSync)(node_path_1.default.join(node_os_1.default.tmpdir(), "chtop-config-"));
+    const dir = (0, node_fs_1.mkdtempSync)(node_path_1.default.join(node_os_1.default.tmpdir(), "gtop-config-"));
     t.after(() => (0, node_fs_1.rmSync)(dir, { recursive: true, force: true }));
     return dir;
 }
-(0, node_test_1.default)("the default path is ~/.config/chtop/config.json", () => {
-    strict_1.default.equal((0, config_1.defaultConfigPath)("/home/me"), "/home/me/.config/chtop/config.json");
+(0, node_test_1.default)("the default path is ~/.config/gtop/config.json", () => {
+    strict_1.default.equal((0, config_1.defaultConfigPath)("/home/me"), "/home/me/.config/gtop/config.json");
 });
 (0, node_test_1.default)("a missing file gives defaults without an error", (t) => {
     const file = node_path_1.default.join(tempDir(t), "config.json");

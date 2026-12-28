@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { parsePidStat, type ProcessRow } from "../../core/processes";
 import type { HtopOptions } from "../../cli";
-import { loadConfig, visibleColumns, type ChtopConfig } from "../../core/config";
+import { loadConfig, visibleColumns, type GtopConfig } from "../../core/config";
 import {
   readNice,
   renice,
@@ -21,14 +21,14 @@ import { dispatchModalKey, HelpModal, InspectModal, ReniceModal, setModalAccent,
 import type { HtopStore } from "./store";
 
 /** The settings the setup overlay edits. Read once, when it is first needed. */
-let config: ChtopConfig | undefined;
+let config: GtopConfig | undefined;
 export const currentConfig = () => (config ??= loadConfig().config);
 
 /** Sorted largest first by default, the same columns as core/processes. */
 const DESCENDING: ReadonlySet<string> = new Set(["cpu", "mem", "time", "virt", "res", "shr", "threads"]);
 
 /** Shows a saved or edited config on the main screen. */
-export function applyConfig(store: HtopStore, next: ChtopConfig) {
+export function applyConfig(store: HtopStore, next: GtopConfig) {
   config = next;
   store.configure({
     columns: visibleColumns(next),
@@ -49,7 +49,7 @@ export function applyConfig(store: HtopStore, next: ChtopConfig) {
  * Loads the saved config into the screen at startup. Anything named on the
  * command line (--sort, --tree, --interval, --theme) wins over the saved value.
  */
-export function applyStartupConfig(store: HtopStore, saved: ChtopConfig, options: HtopOptions) {
+export function applyStartupConfig(store: HtopStore, saved: GtopConfig, options: HtopOptions) {
   applyConfig(store, saved);
   const given = new Set(options.given ?? []);
   if (given.has("sort")) store.setSort(options.sort, false);
@@ -64,7 +64,7 @@ const section = (title: string, ...entries: [keys: string, action: string][]): H
 });
 
 /** The keys the main screen and its overlays really handle. */
-export const CHTOP_HELP: readonly HelpSection[] = [
+export const GTOP_HELP: readonly HelpSection[] = [
   section(
     "move",
     ["↑ ↓ j", "select a process"],
@@ -172,7 +172,7 @@ export function guardTargets(targets: readonly ProcessRow[], identify: Identify 
     const target = byPid.get(pid);
     if (!target) return failed(pid, "EUNKNOWN", "was not selected, nothing done");
     const label = `${pid} ${target.name}`;
-    if (pid <= 1) return failed(pid, "EPERM", `${label} keeps the system running, so chtop leaves it alone`);
+    if (pid <= 1) return failed(pid, "EPERM", `${label} keeps the system running, so gtop leaves it alone`);
     const now = identify(pid);
     if (!now.alive || !sameProcess(now, target)) return failed(pid, "ESRCH", `${label} has already exited, nothing done`);
     return null;
@@ -216,7 +216,7 @@ const asRows = (targets: OverlayProps["targets"]) => targets as readonly Process
 export const extensions: HtopHooks = {
   onKey: dispatchModalKey,
   slots: {
-    help: ({ fs, onClose }: OverlayProps) => <HelpModal fs={fs} onClose={onClose} sections={CHTOP_HELP} />,
+    help: ({ fs, onClose }: OverlayProps) => <HelpModal fs={fs} onClose={onClose} sections={GTOP_HELP} />,
     setup: ({ fs, onClose, store }: OverlayProps) => (
       <SetupModal
         fs={fs}

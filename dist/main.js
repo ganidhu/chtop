@@ -17,7 +17,7 @@ const quit = () => {
 function compareScreen(options) {
     const store = new store_2.CompareStore(options);
     return {
-        title: `chtop · ${options.left} vs ${options.right}`,
+        title: `gtop · ${options.left} vs ${options.right}`,
         store,
         onKey(event) {
             if (event.kind === "release")
@@ -50,7 +50,7 @@ function htopScreen(options) {
     const store = new store_1.HtopStore(options, { onSample: extensions_1.extensions.onSample });
     (0, extensions_1.applyStartupConfig)(store, (0, config_1.loadConfig)().config, options);
     return {
-        title: options.app ? `chtop · ${options.app}` : "chtop",
+        title: options.app ? `gtop · ${options.app}` : "gtop",
         store,
         onKey: (event) => (0, keys_1.handleKey)(event, { store, hooks: extensions_1.extensions, quit }),
         element: () => (0, jsx_runtime_1.jsx)(view_1.HtopApp, { root: root, store: store, hooks: extensions_1.extensions, quit: quit }),
@@ -62,12 +62,12 @@ if (parsed.help) {
     process.exit(0);
 }
 if (parsed.error || !(parsed.compare || parsed.htop)) {
-    process.stderr.write(`chtop: ${parsed.error ?? "invalid arguments"}\n\n${cli_1.HELP}`);
+    process.stderr.write(`gtop: ${parsed.error ?? "invalid arguments"}\n\n${cli_1.HELP}`);
     process.exit(2);
 }
 const screen = parsed.compare ? compareScreen(parsed.compare) : htopScreen(parsed.htop);
 const root = (0, pixel_1.createRoot)({
-    name: "chtop",
+    name: "gtop",
     onKey: (event) => screen.onKey(event),
     onResize() {
         render();

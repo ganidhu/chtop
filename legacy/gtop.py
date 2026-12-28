@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""chtop - compare two apps' resource usage. Wraps installed htop.
+"""gtop - compare two apps' resource usage. Wraps installed htop.
 
 Usage:
-  chtop                       launch htop
-  chtop <app>                 launch htop filtered to <app>
-  chtop <app1> vs <app2>      side-by-side live compare TUI
-  chtop <app1> <app2>         same (vs keyword optional)
-  chtop <app1> vs <app2> --once   print one snapshot as text, no TUI
-  chtop -- <htop args...>     passthrough to htop
-  chtop --plain ...           launch htop with your own config (skip theme)
-  chtop --save-theme          adopt chtop's htop theme for real htop too
-  chtop --help                help
+  gtop                       launch htop
+  gtop <app>                 launch htop filtered to <app>
+  gtop <app1> vs <app2>      side-by-side live compare TUI
+  gtop <app1> <app2>         same (vs keyword optional)
+  gtop <app1> vs <app2> --once   print one snapshot as text, no TUI
+  gtop -- <htop args...>     passthrough to htop
+  gtop --plain ...           launch htop with your own config (skip theme)
+  gtop --save-theme          adopt gtop's htop theme for real htop too
+  gtop --help                help
 
-Every htop chtop launches uses chtop's curated theme (tree view, bold
+Every htop gtop launches uses gtop's curated theme (tree view, bold
 basenames, no full paths, detailed CPU meters) without touching your
 own ~/.config/htop/htoprc.
 
@@ -36,7 +36,7 @@ THEME_RC = os.path.join(THEME_HOME, "htop", "htoprc")
 
 
 def htop_env(plain=False):
-    """Env that points htop at chtop's theme, or None for stock htop."""
+    """Env that points htop at gtop's theme, or None for stock htop."""
     if plain or not os.path.isfile(THEME_RC):
         return None
     env = dict(os.environ)
@@ -48,30 +48,30 @@ def save_theme():
     dst_dir = os.path.expanduser("~/.config/htop")
     dst = os.path.join(dst_dir, "htoprc")
     if not os.path.isfile(THEME_RC):
-        print("chtop: theme file missing, cannot install", file=sys.stderr)
+        print("gtop: theme file missing, cannot install", file=sys.stderr)
         sys.exit(1)
     try:
         os.makedirs(dst_dir, exist_ok=True)
         if os.path.isfile(dst):
             shutil.copy2(dst, dst + ".bak")
-            print(f"chtop: backed up {dst} -> {dst}.bak")
+            print(f"gtop: backed up {dst} -> {dst}.bak")
         shutil.copy2(THEME_RC, dst)
     except (OSError, PermissionError) as e:
-        print(f"chtop: cannot write {dst}: {e}", file=sys.stderr)
+        print(f"gtop: cannot write {dst}: {e}", file=sys.stderr)
         sys.exit(1)
-    print(f"chtop: theme installed to {dst}")
+    print(f"gtop: theme installed to {dst}")
 
 
 def print_help():
     print(__doc__.strip())
     print("\nExamples:")
-    print("  chtop                         # plain htop")
-    print("  chtop safari                  # htop filtered to safari")
-    print("  chtop safari vs chrome        # compare Safari vs Chrome")
-    print("  chtop safari chrome --once    # one-shot text compare")
-    print("  chtop --plain                 # htop with your own config")
-    print("  chtop --save-theme            # adopt chtop's htop theme")
-    print("  chtop -- -t --sort-key=PERCENT_CPU   # passthrough to htop")
+    print("  gtop                         # plain htop")
+    print("  gtop safari                  # htop filtered to safari")
+    print("  gtop safari vs chrome        # compare Safari vs Chrome")
+    print("  gtop safari chrome --once    # one-shot text compare")
+    print("  gtop --plain                 # htop with your own config")
+    print("  gtop --save-theme            # adopt gtop's htop theme")
+    print("  gtop -- -t --sort-key=PERCENT_CPU   # passthrough to htop")
 
 
 def exec_htop(extra_args, plain=False):
@@ -110,8 +110,8 @@ def snapshot(patterns):
             continue
         cmd = parts[4]
         low = cmd.lower()
-        # skip our own invocation chain (chtop argv contains the patterns)
-        if "chtop" in low:
+        # skip our own invocation chain (gtop argv contains the patterns)
+        if "gtop" in low:
             continue
         # Attribute by app bundle when inside one: a helper inside
         # Foo.app belongs to Foo, even if its binary/flags mention
@@ -168,7 +168,7 @@ def verdict(a, b, na, nb, ca=1, cb=1):
 def print_once(app1, app2, sort_key="cpu", top=DEFAULT_TOP):
     groups, err = snapshot([app1, app2])
     if err:
-        print(f"chtop: ps failed: {err}", file=sys.stderr)
+        print(f"gtop: ps failed: {err}", file=sys.stderr)
         sys.exit(1)
     for name, g in zip([app1, app2], groups):
         print(f"== {name} ==")
@@ -258,7 +258,7 @@ def run_tui(app1, app2, interval=DEFAULT_INTERVAL, sort_key="cpu",
             mid = w // 2
 
             # header
-            hdr = f"chtop  {app1}  vs  {app2}   |   q quit  s sort({cur_sort})  1/2 htop drill  h full htop"
+            hdr = f"gtop  {app1}  vs  {app2}   |   q quit  s sort({cur_sort})  1/2 htop drill  h full htop"
             try:
                 stdscr.addstr(0, 0, hdr[:w - 1], curses.color_pair(5) | curses.A_BOLD)
             except curses.error:
@@ -423,7 +423,7 @@ def parse_args(argv):
                     "sort": sort_key, "top": top, "once": once,
                     "plain": plain, "positional": positional}
         elif a.startswith("-"):
-            print(f"chtop: unknown flag {a} (see --help)", file=sys.stderr)
+            print(f"gtop: unknown flag {a} (see --help)", file=sys.stderr)
             sys.exit(2)
         elif a.lower() == "vs":
             pass  # separator, skip
@@ -431,7 +431,7 @@ def parse_args(argv):
             positional.append(a)
         i += 1
     if sort_key not in ("cpu", "mem"):
-        print("chtop: --sort must be cpu or mem", file=sys.stderr)
+        print("gtop: --sort must be cpu or mem", file=sys.stderr)
         sys.exit(2)
     return {"passthrough": None, "interval": interval, "sort": sort_key,
             "top": top, "once": once, "plain": plain, "positional": positional}
@@ -444,13 +444,13 @@ def main():
     pos = cfg["positional"]
     if len(pos) == 0:
         if cfg["once"]:
-            print("chtop: --once needs two apps: chtop <app1> vs <app2> --once",
+            print("gtop: --once needs two apps: gtop <app1> vs <app2> --once",
                   file=sys.stderr)
             sys.exit(2)
         exec_htop([], plain=cfg["plain"])
     elif len(pos) == 1:
         if cfg["once"]:
-            print("chtop: --once needs two apps", file=sys.stderr)
+            print("gtop: --once needs two apps", file=sys.stderr)
             sys.exit(2)
         exec_htop([f"--filter={pos[0]}"], plain=cfg["plain"])
     elif len(pos) == 2:
@@ -460,7 +460,7 @@ def main():
         run_tui(pos[0], pos[1], interval=cfg["interval"],
                 sort_key=cfg["sort"], top=cfg["top"], plain=cfg["plain"])
     else:
-        print(f"chtop: too many apps ({' '.join(pos)}). Compare two at a time.",
+        print(f"gtop: too many apps ({' '.join(pos)}). Compare two at a time.",
               file=sys.stderr)
         sys.exit(2)
 

@@ -355,7 +355,7 @@ export class HtopStore {
   askKill() {
     const target = this.current();
     if (!target) return this.notify("no process selected");
-    if (target.pid <= 1) return this.notify(`${target.pid} ${target.name} keeps the system running, so chtop leaves it alone`, "bad");
+    if (target.pid <= 1) return this.notify(`${target.pid} ${target.name} keeps the system running, so gtop leaves it alone`, "bad");
     this.set({ prompt: { kind: "kill", target }, notice: null });
   }
 

@@ -42,7 +42,7 @@ export interface DisplayConfig {
   shadowOtherUsers: boolean;
 }
 
-export interface ChtopConfig {
+export interface GtopConfig {
   version: 1;
   /** Every known column in table order; hidden ones keep their place. */
   columns: ColumnConfig[];
@@ -60,7 +60,7 @@ const MAX_METERS_PER_SIDE = 12;
 const HIDDEN_BY_DEFAULT: ReadonlySet<ColumnId> = new Set(["ppid", "threads", "started"]);
 
 /** A fresh copy each call, so callers may change it freely. */
-export function defaultConfig(): ChtopConfig {
+export function defaultConfig(): GtopConfig {
   return {
     version: 1,
     columns: COLUMN_IDS.map((id) => ({ id, visible: !HIDDEN_BY_DEFAULT.has(id) })),
@@ -94,7 +94,7 @@ export function defaultConfig(): ChtopConfig {
   };
 }
 
-export function visibleColumns(config: ChtopConfig): ColumnId[] {
+export function visibleColumns(config: GtopConfig): ColumnId[] {
   return config.columns.filter((column) => column.visible).map((column) => column.id);
 }
 
@@ -103,7 +103,7 @@ type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === "object" && value !== null && !Array.isArray(value);
 
 export interface SanitizeResult {
-  config: ChtopConfig;
+  config: GtopConfig;
   /** What was wrong in the input, one short line each. Absent keys are not issues. */
   issues: string[];
 }
@@ -201,7 +201,7 @@ export function clampRefresh(ms: number): number {
 }
 
 export function defaultConfigPath(home: string = os.homedir()): string {
-  return path.join(home, ".config", "chtop", "config.json");
+  return path.join(home, ".config", "gtop", "config.json");
 }
 
 export interface LoadResult extends SanitizeResult {
@@ -231,7 +231,7 @@ export function loadConfig(file: string = defaultConfigPath()): LoadResult {
 export type SaveResult = { ok: true; path: string } | { ok: false; path: string; code: string; message: string };
 
 /** Writes beside the target and renames over it, so a crash never leaves half a file. */
-export function saveConfig(config: ChtopConfig, file: string = defaultConfigPath()): SaveResult {
+export function saveConfig(config: GtopConfig, file: string = defaultConfigPath()): SaveResult {
   let temp: string | undefined;
   try {
     mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
@@ -282,21 +282,21 @@ export function moveItem<V>(list: readonly V[], index: number, delta: number): V
 }
 
 /** Shows or hides a column. The last visible column stays visible. */
-export function toggleColumn(config: ChtopConfig, id: ColumnId): ChtopConfig {
+export function toggleColumn(config: GtopConfig, id: ColumnId): GtopConfig {
   const visible = visibleColumns(config);
   if (visible.length === 1 && visible[0] === id) return config;
   return { ...config, columns: config.columns.map((column) => (column.id === id ? { ...column, visible: !column.visible } : column)) };
 }
 
-export function moveColumn(config: ChtopConfig, id: ColumnId, delta: number): ChtopConfig {
+export function moveColumn(config: GtopConfig, id: ColumnId, delta: number): GtopConfig {
   const index = config.columns.findIndex((column) => column.id === id);
   return { ...config, columns: moveItem(config.columns, index, delta) };
 }
 
-export function setMeters(config: ChtopConfig, side: MeterSide, meters: MeterConfig[]): ChtopConfig {
+export function setMeters(config: GtopConfig, side: MeterSide, meters: MeterConfig[]): GtopConfig {
   return { ...config, meters: { ...config.meters, [side]: meters.slice(0, MAX_METERS_PER_SIDE) } };
 }
 
-export function canAddMeter(config: ChtopConfig, side: MeterSide): boolean {
+export function canAddMeter(config: GtopConfig, side: MeterSide): boolean {
   return config.meters[side].length < MAX_METERS_PER_SIDE;
 }

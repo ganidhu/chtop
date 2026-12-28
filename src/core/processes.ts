@@ -106,9 +106,9 @@ export function emptyGroup(query: string): Group {
 
 /** Attribution of a command line when it belongs to the app named by needle, which must be lowercase. */
 export function matchApp(cmd: string, needle: string): Attribution | null {
-  // A shell or Python invocation for chtop contains the queries in its own
+  // A shell or Python invocation for gtop contains the queries in its own
   // argv, so counting it makes every app look busier than it is.
-  if (cmd.toLowerCase().includes("chtop")) return null;
+  if (cmd.toLowerCase().includes("gtop")) return null;
   const found = attribution(cmd);
   return found.hay.includes(needle) ? found : null;
 }
@@ -286,7 +286,7 @@ export function parsePidStat(text: string): ProcStat | null {
   return Number.isFinite(ticks) && Number.isFinite(startTicks) ? { ticks, startTicks } : null;
 }
 
-/** Userspace always sees 100 ticks per second on the architectures chtop runs on. */
+/** Userspace always sees 100 ticks per second on the architectures gtop runs on. */
 const TICKS_PER_SECOND = 100;
 
 export interface TableSample {

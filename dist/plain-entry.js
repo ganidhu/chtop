@@ -28,7 +28,7 @@ async function runPlain(argv) {
     if (parsed.htop)
         return runHtop(parsed.htop);
     if (parsed.error || !parsed.compare) {
-        process.stderr.write(`chtop: ${parsed.error ?? "invalid arguments"}\n\n${cli_1.HELP}`);
+        process.stderr.write(`gtop: ${parsed.error ?? "invalid arguments"}\n\n${cli_1.HELP}`);
         return 2;
     }
     const options = parsed.compare;

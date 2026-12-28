@@ -132,7 +132,7 @@ test("invalid PIDs are refused before anything runs", async () => {
 
 test("a live process can be inspected, and is reported as exited once gone", async () => {
   const cwd = realpathSync(os.tmpdir());
-  const child = spawn("sleep", ["30"], { cwd, stdio: "ignore", env: { PATH: process.env.PATH, CHTOP_TEST: "a b=c" } });
+  const child = spawn("sleep", ["30"], { cwd, stdio: "ignore", env: { PATH: process.env.PATH, GTOP_TEST: "a b=c" } });
   await once(child, "spawn");
   const pid = child.pid as number;
   try {
@@ -143,7 +143,7 @@ test("a live process can be inspected, and is reported as exited once gone", asy
     if (process.platform === "linux") {
       assert.deepEqual(overview.data.cwd, { ok: true, data: cwd });
       const env = await readEnvironment(pid);
-      assert.equal(env.ok && env.data.find((entry) => entry.name === "CHTOP_TEST")?.value, "a b=c");
+      assert.equal(env.ok && env.data.find((entry) => entry.name === "GTOP_TEST")?.value, "a b=c");
       const files = await readOpenFiles(pid);
       assert.ok(files.ok && files.data.some((file) => file.name === "/dev/null"));
     }

@@ -170,7 +170,7 @@ function clampRefresh(ms) {
     return Math.max(exports.REFRESH_MIN_MS, Math.min(exports.REFRESH_MAX_MS, Math.round(ms)));
 }
 function defaultConfigPath(home = node_os_1.default.homedir()) {
-    return node_path_1.default.join(home, ".config", "chtop", "config.json");
+    return node_path_1.default.join(home, ".config", "gtop", "config.json");
 }
 /** Reads the config. A missing or broken file yields defaults and is never thrown or changed. */
 function loadConfig(file = defaultConfigPath()) {

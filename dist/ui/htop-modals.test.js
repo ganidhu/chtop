@@ -195,11 +195,11 @@ function sender() {
     view.press("enter", "y");
     strict_1.default.equal(sent.length, 1);
 });
-(0, node_test_1.default)("killing PID 1 or chtop itself is called out", (t) => {
-    const view = mount(t, (0, jsx_runtime_1.jsx)(modals_1.SignalModal, { fs: 17, targets: [{ pid: 1, name: "init" }, { pid: process.pid, name: "chtop" }], send: () => strict_1.default.fail("sent"), onClose: () => { } }));
+(0, node_test_1.default)("killing PID 1 or gtop itself is called out", (t) => {
+    const view = mount(t, (0, jsx_runtime_1.jsx)(modals_1.SignalModal, { fs: 17, targets: [{ pid: 1, name: "init" }, { pid: process.pid, name: "gtop" }], send: () => strict_1.default.fail("sent"), onClose: () => { } }));
     view.press("enter");
     strict_1.default.match(view.text(), /PID 1 runs the whole system/);
-    strict_1.default.match(view.text(), /includes chtop itself/);
+    strict_1.default.match(view.text(), /includes gtop itself/);
 });
 (0, node_test_1.default)("renice steps within range, applies to the batch and shows failures", (t) => {
     const applied = [];
@@ -331,7 +331,7 @@ function setup(t, options = {}) {
     const previews = [];
     const writes = [];
     const close = counter();
-    const view = mount(t, (0, jsx_runtime_1.jsx)(modals_1.SetupModal, { fs: 17, config: (0, config_1.defaultConfig)(), path: "/tmp/chtop.json", initialSection: options.section, onClose: close, onChange: (config) => previews.push(config), save: (config, path) => {
+    const view = mount(t, (0, jsx_runtime_1.jsx)(modals_1.SetupModal, { fs: 17, config: (0, config_1.defaultConfig)(), path: "/tmp/gtop.json", initialSection: options.section, onClose: close, onChange: (config) => previews.push(config), save: (config, path) => {
             if (options.fail)
                 return { ok: false, path, code: "EACCES", message: "permission denied" };
             writes.push([config, path]);
@@ -344,10 +344,10 @@ function setup(t, options = {}) {
     view.press("space", "]", keyEvent("down", { mods: { ...NO_MODS, shift: true } }));
     strict_1.default.match(view.text(), /unsaved/);
     view.press("s");
-    strict_1.default.equal(writes[0][1], "/tmp/chtop.json");
+    strict_1.default.equal(writes[0][1], "/tmp/gtop.json");
     strict_1.default.deepEqual(writes[0][0].columns.slice(0, 3), [{ id: "ppid", visible: false }, { id: "user", visible: true }, { id: "pid", visible: false }]);
     strict_1.default.equal(previews.length, 3);
-    strict_1.default.match(view.text(), /saved to \/tmp\/chtop\.json/);
+    strict_1.default.match(view.text(), /saved to \/tmp\/gtop\.json/);
     view.press("escape");
     strict_1.default.equal(close.calls, 1);
 });

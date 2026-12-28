@@ -300,7 +300,7 @@ export function ModalFrame({ title, subtitle, status, statusColor, fs, tabs, chi
     >
       <Box style={{ justifyContent: "space-between", gap: fs * 2, flexShrink: 0 }}>
         <Box style={{ flexShrink: 1, minWidth: 0 }}>
-          <T fs={fs} bold>chtop</T>
+          <T fs={fs} bold>gtop</T>
           <T fs={fs} color={faint} style={{ margin: { left: ch(fs, 2) } }}>{title}</T>
           {subtitle ? <T fs={fs} bold style={{ margin: { left: ch(fs, 2) }, flexShrink: 1, ellipsis: true }}>{printable(subtitle)}</T> : null}
         </Box>

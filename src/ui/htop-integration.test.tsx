@@ -2,12 +2,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { route, type HtopOptions } from "../cli";
-import { defaultConfig, type ChtopConfig } from "../core/config";
+import { defaultConfig, type GtopConfig } from "../core/config";
 import { DEMO_EPOCH, demoHtop } from "../core/demo";
 import { countTasks, type HtopSnapshot, type HtopSource } from "../core/htop";
 import type { ProcessRow } from "../core/processes";
 import type { BatchResult, ReniceSuccess, SignalName } from "../core/signals";
-import { applyStartupConfig, CHTOP_HELP, extensions, type Identity, safeApply, safeSend } from "./htop/extensions";
+import { applyStartupConfig, GTOP_HELP, extensions, type Identity, safeApply, safeSend } from "./htop/extensions";
 import { HtopStore } from "./htop/store";
 
 class FakeSource implements HtopSource {
@@ -25,7 +25,7 @@ function storeFor(argv: string[]) {
   return { options, store: new HtopStore(options, { source: new FakeSource() }) };
 }
 
-function saved(): ChtopConfig {
+function saved(): GtopConfig {
   const config = defaultConfig();
   config.sort = { column: "mem", descending: true };
   config.display.treeView = true;
@@ -97,7 +97,7 @@ test("--tree on the command line keeps the tree when the saved config is a list"
 });
 
 test("the help overlay lists only keys that work", () => {
-  const text = CHTOP_HELP.flatMap((part) => part.entries.map((entry) => `${entry.keys} ${entry.action}`)).join("\n");
+  const text = GTOP_HELP.flatMap((part) => part.entries.map((entry) => `${entry.keys} ${entry.action}`)).join("\n");
   assert.match(text, /space pause or resume/);
   for (const unsupported of [/ctrl-a/, /ctrl-e/, /\btag/, /\bF\b/, /\bH\b/, /\bZ\b/, /\bK\b/, /affinity/, /strace|system calls/, /0-9/]) {
     assert.doesNotMatch(text, unsupported);

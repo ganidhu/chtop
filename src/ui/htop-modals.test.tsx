@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import { createRoot, type EngineKeyEvent, type NativeEngine } from "@zenbu-labs/pixel/core";
 import type { ReactElement } from "react";
-import { defaultConfig, visibleColumns, type ChtopConfig } from "../core/config";
+import { defaultConfig, visibleColumns, type GtopConfig } from "../core/config";
 import type { Inspector } from "../core/inspect";
 import type { BatchResult, ReniceSuccess, SignalName } from "../core/signals";
 import { dispatchModalKey, HELP_SECTIONS, HelpModal, InspectModal, isModalOpen, ReniceModal, SetupModal, SignalModal } from "./htop/modals";
@@ -198,11 +198,11 @@ test("signals can be picked by number and by click, and need a target", async (t
   assert.equal(sent.length, 1);
 });
 
-test("killing PID 1 or chtop itself is called out", (t) => {
-  const view = mount(t, <SignalModal fs={17} targets={[{ pid: 1, name: "init" }, { pid: process.pid, name: "chtop" }]} send={() => assert.fail("sent")} onClose={() => {}} />);
+test("killing PID 1 or gtop itself is called out", (t) => {
+  const view = mount(t, <SignalModal fs={17} targets={[{ pid: 1, name: "init" }, { pid: process.pid, name: "gtop" }]} send={() => assert.fail("sent")} onClose={() => {}} />);
   view.press("enter");
   assert.match(view.text(), /PID 1 runs the whole system/);
-  assert.match(view.text(), /includes chtop itself/);
+  assert.match(view.text(), /includes gtop itself/);
 });
 
 test("renice steps within range, applies to the batch and shows failures", (t) => {
@@ -358,15 +358,15 @@ test("history columns are right aligned and never hide a small value", () => {
 });
 
 function setup(t: TestContext, options: { fail?: boolean; section?: "columns" | "meters" | "display" } = {}) {
-  const previews: ChtopConfig[] = [];
-  const writes: [ChtopConfig, string][] = [];
+  const previews: GtopConfig[] = [];
+  const writes: [GtopConfig, string][] = [];
   const close = counter();
   const view = mount(
     t,
     <SetupModal
       fs={17}
       config={defaultConfig()}
-      path="/tmp/chtop.json"
+      path="/tmp/gtop.json"
       initialSection={options.section}
       onClose={close}
       onChange={(config) => previews.push(config)}
@@ -385,10 +385,10 @@ test("setup toggles and reorders columns, then saves", (t) => {
   view.press("space", "]", keyEvent("down", { mods: { ...NO_MODS, shift: true } }));
   assert.match(view.text(), /unsaved/);
   view.press("s");
-  assert.equal(writes[0][1], "/tmp/chtop.json");
+  assert.equal(writes[0][1], "/tmp/gtop.json");
   assert.deepEqual(writes[0][0].columns.slice(0, 3), [{ id: "ppid", visible: false }, { id: "user", visible: true }, { id: "pid", visible: false }]);
   assert.equal(previews.length, 3);
-  assert.match(view.text(), /saved to \/tmp\/chtop\.json/);
+  assert.match(view.text(), /saved to \/tmp\/gtop\.json/);
   view.press("escape");
   assert.equal(close.calls, 1);
 });
@@ -444,7 +444,7 @@ test("setup edits meters from the keyboard", (t) => {
 
 test("meter edits keep the cursor on the meter and respect the edges", () => {
   const config = defaultConfig();
-  const at = (cursor: number, next: ChtopConfig) => meterRows(next)[cursor];
+  const at = (cursor: number, next: GtopConfig) => meterRows(next)[cursor];
   const moved = editMeters(config, 0, "side");
   assert.deepEqual(at(moved.cursor, moved.config), { side: "right", index: 3, meter: { type: "cpus", style: "dots" } });
   const back = editMeters(moved.config, moved.cursor, "side");

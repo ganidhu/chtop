@@ -297,7 +297,7 @@ class HtopStore {
         if (!target)
             return this.notify("no process selected");
         if (target.pid <= 1)
-            return this.notify(`${target.pid} ${target.name} keeps the system running, so chtop leaves it alone`, "bad");
+            return this.notify(`${target.pid} ${target.name} keeps the system running, so gtop leaves it alone`, "bad");
         this.set({ prompt: { kind: "kill", target }, notice: null });
     }
     /** Signals the process the confirmation named, provided the pid still belongs to it. */

@@ -23,7 +23,7 @@ export function signalWarnings(signal: SignalInfo, targets: readonly ProcessTarg
   const pids = targets.map((target) => target.pid);
   return [
     ...(pids.includes(1) ? ["PID 1 runs the whole system"] : []),
-    ...(pids.includes(process.pid) ? ["this includes chtop itself"] : []),
+    ...(pids.includes(process.pid) ? ["this includes gtop itself"] : []),
     ...(signal.name === "SIGKILL" ? ["unsaved work will be lost"] : []),
   ];
 }

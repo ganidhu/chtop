@@ -32,11 +32,11 @@ const table = `    PID %CPU %MEM   RSS COMMAND
     strict_1.default.equal(safari.procs.length, 1);
     strict_1.default.equal(safari.procs[0].pid, 103);
 });
-(0, node_test_1.default)("groups aggregate process resources and skip chtop command lines", () => {
+(0, node_test_1.default)("groups aggregate process resources and skip gtop command lines", () => {
     const rows = [
         { pid: 1, cpu: 1.5, mem: 0.5, rssKb: 1000, name: "a", cmd: "/opt/a/bin/a" },
         { pid: 2, cpu: 2.5, mem: 1.5, rssKb: 2000, name: "a helper", cmd: "/opt/a/bin/a-helper" },
-        { pid: 3, cpu: 99, mem: 99, rssKb: 999, name: "shell", cmd: "sh -c chtop a vs b" },
+        { pid: 3, cpu: 99, mem: 99, rssKb: 999, name: "shell", cmd: "sh -c gtop a vs b" },
     ];
     const group = (0, processes_1.groupProcesses)(rows, "a", new Set());
     strict_1.default.equal(group.procs.length, 2);
@@ -143,8 +143,8 @@ const MAC_ROWS = `    1     0 root              31  0 410000000  24000 Ss     0.
     strict_1.default.deepEqual(pids("user"), [1, 3, 2]);
     strict_1.default.deepEqual(pids("user", true), [2, 3, 1]);
 });
-(0, node_test_1.default)("app matching ignores chtop's own command lines", () => {
-    strict_1.default.equal((0, processes_1.matchApp)("node /x/chtop safari", "safari"), null);
+(0, node_test_1.default)("app matching ignores gtop's own command lines", () => {
+    strict_1.default.equal((0, processes_1.matchApp)("node /x/gtop safari", "safari"), null);
     strict_1.default.equal((0, processes_1.matchApp)("/Applications/Safari.app/Contents/MacOS/Safari", "safari")?.display, "Safari");
 });
 (0, node_test_1.default)("this machine's process table contains this process", async () => {

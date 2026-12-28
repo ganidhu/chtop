@@ -26,7 +26,7 @@ const quit = () => {
 function compareScreen(options: CliOptions): Screen {
   const store = new CompareStore(options);
   return {
-    title: `chtop · ${options.left} vs ${options.right}`,
+    title: `gtop · ${options.left} vs ${options.right}`,
     store,
     onKey(event) {
       if (event.kind === "release") return;
@@ -57,7 +57,7 @@ function htopScreen(options: HtopOptions): Screen {
   const store = new HtopStore(options, { onSample: extensions.onSample });
   applyStartupConfig(store, loadConfig().config, options);
   return {
-    title: options.app ? `chtop · ${options.app}` : "chtop",
+    title: options.app ? `gtop · ${options.app}` : "gtop",
     store,
     onKey: (event) => handleKey(event, { store, hooks: extensions, quit }),
     element: () => <HtopApp root={root} store={store} hooks={extensions} quit={quit} />,
@@ -71,14 +71,14 @@ if (parsed.help) {
   process.exit(0);
 }
 if (parsed.error || !(parsed.compare || parsed.htop)) {
-  process.stderr.write(`chtop: ${parsed.error ?? "invalid arguments"}\n\n${HELP}`);
+  process.stderr.write(`gtop: ${parsed.error ?? "invalid arguments"}\n\n${HELP}`);
   process.exit(2);
 }
 
 const screen = parsed.compare ? compareScreen(parsed.compare) : htopScreen(parsed.htop!);
 
 const root = createRoot({
-  name: "chtop",
+  name: "gtop",
   onKey: (event) => screen.onKey(event),
   onResize() {
     render();

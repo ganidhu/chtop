@@ -47,11 +47,11 @@ test("matching ignores product names in flags outside app bundles", () => {
   assert.equal(safari.procs[0].pid, 103);
 });
 
-test("groups aggregate process resources and skip chtop command lines", () => {
+test("groups aggregate process resources and skip gtop command lines", () => {
   const rows: Proc[] = [
     { pid: 1, cpu: 1.5, mem: 0.5, rssKb: 1000, name: "a", cmd: "/opt/a/bin/a" },
     { pid: 2, cpu: 2.5, mem: 1.5, rssKb: 2000, name: "a helper", cmd: "/opt/a/bin/a-helper" },
-    { pid: 3, cpu: 99, mem: 99, rssKb: 999, name: "shell", cmd: "sh -c chtop a vs b" },
+    { pid: 3, cpu: 99, mem: 99, rssKb: 999, name: "shell", cmd: "sh -c gtop a vs b" },
   ];
   const group = groupProcesses(rows, "a", new Set());
   assert.equal(group.procs.length, 2);
@@ -174,8 +174,8 @@ test("rows sort by usage first, by id naturally, and ties stay put", () => {
   assert.deepEqual(pids("user", true), [2, 3, 1]);
 });
 
-test("app matching ignores chtop's own command lines", () => {
-  assert.equal(matchApp("node /x/chtop safari", "safari"), null);
+test("app matching ignores gtop's own command lines", () => {
+  assert.equal(matchApp("node /x/gtop safari", "safari"), null);
   assert.equal(matchApp("/Applications/Safari.app/Contents/MacOS/Safari", "safari")?.display, "Safari");
 });
 

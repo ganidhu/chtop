@@ -78,7 +78,7 @@ test("full view options are checked", () => {
 
 /** Runs the launcher with echo standing in for htop. */
 function launch(...args: string[]) {
-  const result = spawnSync(process.execPath, [path.join(__dirname, "..", "bin", "chtop.cjs"), ...args], {
+  const result = spawnSync(process.execPath, [path.join(__dirname, "..", "bin", "gtop.cjs"), ...args], {
     encoding: "utf8",
     env: { ...process.env, HTOP: "echo" },
   });

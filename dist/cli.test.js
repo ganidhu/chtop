@@ -72,7 +72,7 @@ const cli_1 = require("./cli");
 });
 /** Runs the launcher with echo standing in for htop. */
 function launch(...args) {
-    const result = (0, node_child_process_1.spawnSync)(process.execPath, [node_path_1.default.join(__dirname, "..", "bin", "chtop.cjs"), ...args], {
+    const result = (0, node_child_process_1.spawnSync)(process.execPath, [node_path_1.default.join(__dirname, "..", "bin", "gtop.cjs"), ...args], {
         encoding: "utf8",
         env: { ...process.env, HTOP: "echo" },
     });

@@ -46,7 +46,7 @@ function TitleBar({ state, store, m }: Ctx) {
   return (
     <Box style={{ justifyContent: "space-between", gap: m.cw * 3, height: m.rh, flexShrink: 0 }}>
       <Box style={{ flexShrink: 0, gap: m.cw * 2 }}>
-        <T fs={m.fs} bold>chtop</T>
+        <T fs={m.fs} bold>gtop</T>
         {app ? <T fs={m.fs} color={LEFT} bold>{app}</T> : <T fs={m.fs} color={FAINT}>{snapshot?.system.hostname ?? ""}</T>}
       </Box>
       <Box style={{ flexShrink: 1, minWidth: 0, justifyContent: "end", gap: m.cw * 2 }}>
@@ -357,7 +357,7 @@ function BuiltInHelp({ hooks, m, onClose }: { hooks: HtopHooks; m: Metrics; onCl
   return (
     <Box style={{ flexDirection: "column", width: "100%", height: "100%" }}>
       <Box style={{ height: m.rh * 2, gap: m.cw * 2, flexShrink: 0 }}>
-        <T fs={m.fs} bold>chtop</T>
+        <T fs={m.fs} bold>gtop</T>
         <T fs={m.fs} color={FAINT}>keys</T>
       </Box>
       {keys.map(([key, what]) => (

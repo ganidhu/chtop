@@ -1,10 +1,10 @@
-# chtop's curated htop theme. Auto-applied to every htop chtop launches
-# (plain `chtop`, `chtop <app>`, and the 1/2/h drill-down keys) via
+# gtop's curated htop theme. Auto-applied to every htop gtop launches
+# (plain `gtop`, `gtop <app>`, and the 1/2/h drill-down keys) via
 # XDG_CONFIG_HOME — your own ~/.config/htop/htoprc is never touched.
-# `chtop --plain` skips it. `chtop --save-theme` adopts it for real htop.
+# `gtop --plain` skips it. `gtop --save-theme` adopts it for real htop.
 # Note: htop rewrites this file on exit if you change settings inside it,
-# so your in-htop tweaks persist for future chtop launches.
-# Base: stock htop 3.5.3 defaults. chtop deltas: tree_view, hide full
+# so your in-htop tweaks persist for future gtop launches.
+# Base: stock htop 3.5.3 defaults. gtop deltas: tree_view, hide full
 # program paths, bold basenames, detailed CPU time, thread names.
 htop_version=3.5.3-3.5.3
 config_reader_min_version=3
